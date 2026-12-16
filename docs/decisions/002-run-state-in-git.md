@@ -4,6 +4,7 @@
 - **Date:** 2026-12-16
 - **Tracking:** `is-7zz.17`
 - **Amends:** [ADR-001](001-fresh-start-from-anchors.md) point 9, where the script owns beads as the store for findings and moves
+- **Amended by:** [ADR-003](003-runs-outside-git-inputs-pinned.md), points 1, 3 and 5: a run works in its own directory and is committed once when it ends
 
 ## Context
 
@@ -16,6 +17,8 @@ We've already lost beads once. The findings, moves and 21 deferred decisions fro
 v2 already treats each agent as a function: it reads a bundle and returns JSON, and never calls `bd` or `git`. Keeping findings in a database outside the commit breaks that at the script level, since the script's own steps then depend on state the commit doesn't control.
 
 ## Decision
+
+Points 1, 3 and 5 are amended by [ADR-003](003-runs-outside-git-inputs-pinned.md) (2026-12-16). A run works in its own directory with no branch and is committed to `main` once it ends. A step is a function of the run's directory at an event, not of a commit, and a move that isn't kept is discarded rather than reverted. The rest stands: run state is files beside the model, written once, with status replayed from the events, and beads is never read by a run.
 
 1. **Run state lives in git, on the run's branch, beside the model.** Findings, moves, gates and every decision about them are files under `experiment/runs/<id>/`, committed by the script in the same history as the model they describe.
 
