@@ -26,11 +26,13 @@ Creating, changing or deleting an invariant needs a human decision. IDs are neve
 - **INV-10. Every change earns its place.** Every addition is justified by an example that needs it. Departing from an anchor needs review and a human decision, and is accepted only when unification is worth the cost.
 - **INV-12. Each concept exists once.** When two disciplines mean the same thing, they use the same entity; when they mean different things, the model names the difference.
 
-INV-3, INV-7 and INV-13 (how items are stored, referenced and identified) were released to the search in v2.
+INV-3, INV-7 and INV-13 (how items are stored, referenced and identified) were released to the search in v2. The full list, with what was released and retired, is in [`docs/invariants.md`](docs/invariants.md); the reasons for the restart are in [ADR-001](docs/decisions/001-fresh-start-from-anchors.md).
 
 ## Repository
 
 - `experiment/`: the annealing harness, reviewer personas, prompt and probe snapshot (being rebuilt)
+- `docs/decisions/`: decision records (numbering restarted at 001 for v2)
+- `docs/invariants.md`: the invariants and their status
 - `docs/journal.md`: how the model was built, and why it changed
 
 ## License
