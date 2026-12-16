@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-12-16
 - **Tracking:** beads epic `is-7zz` (this record is `is-7zz.1`)
+- **Amended by:** [ADR-002](002-run-state-in-git.md) (point 9: run state lives in git, not beads)
 - **Supersedes:** the v1 decision records (`ADRs/001-schema-and-rego-rules.md`, `ADRs/002-prose-rules-and-resolution.md`), kept under the tag `archive/erd-model`. Decision record numbers restart at 001 for v2.
 
 ## Context

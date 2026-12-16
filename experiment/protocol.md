@@ -2,7 +2,7 @@
 
 - **Protocol version:** 2.0.0 (recorded as `protocol_version` in `experiment/config.json`)
 - **Status:** draft, awaiting human approval (`is-7zz.5`)
-- **Decisions:** [ADR-001](../docs/decisions/001-fresh-start-from-anchors.md); beads epic `is-7zz`
+- **Decisions:** [ADR-001](../docs/decisions/001-fresh-start-from-anchors.md), [ADR-002](../docs/decisions/002-run-state-in-git.md); beads epic `is-7zz`
 
 This is the method and the runbook in one place. It replaces the v1 method in the archived README and `review/loop.md` (tag `archive/erd-model`). Any change to it is a process change: it needs a human decision, bumps the version, and starts a new run, so every round in a run is judged by the same rules.
 
@@ -22,11 +22,11 @@ Each round draws a product the model has never seen (the probe). An author agent
 
 | Actor | Does | Never does |
 |---|---|---|
-| **Script** (`experiment/run.py`, on `anneal.py`) | Every draw, every write (git, beads, run records), energy, the keep or revert decision, the schedule, the stop check | Anything that needs judgment |
+| **Script** (`experiment/run.py`, on `anneal.py`) | Every draw, every write (git and the run's files), energy, the keep or revert decision, the schedule, the stop check | Anything that needs judgment |
 | **Agents** (author, reviewer, triage, explorer, fixer, critic) | One step each: read a context bundle, apply a skill, return JSON that validates against the step's schema | Call `bd` or `git`, reach any host but the model API, read outside the bundle |
 | **Human** | Approves gates: anything that touches an invariant, adds a departure, is rated Reject, or changes this protocol | Compute energy or decide keep or revert by hand |
 
-The script orchestrates, not an agent session, so a run doesn't depend on any one context window and every step can be replayed from git and beads. Each agent runs in a nono sandbox with read access to its bundle, write access to its own output directory (a scratch worktree for the fixer), network only to the model API through nono's proxy, and the reference checker (`make test`) as its only tool. Every role and persona is a versioned skill under `experiment/skills/`, so the exact text an agent ran is pinned by commit.
+The script orchestrates, not an agent session, so a run doesn't depend on any one context window and every step can be replayed from git alone. Each step is a function of a commit: its input is the commit plus the bundle the script builds from it, its output is files, and the script validates and commits them ([ADR-002](../docs/decisions/002-run-state-in-git.md)). Each agent runs in a nono sandbox with read access to its bundle, write access to its own output directory (a scratch worktree for the fixer), network only to the model API through nono's proxy, and the reference checker (`make test`) as its only tool. Every role and persona is a versioned skill under `experiment/skills/`, so the exact text an agent ran is pinned by commit.
 
 ## State and what's stored
 
@@ -36,11 +36,15 @@ The script orchestrates, not an agent session, so a run doesn't depend on any on
 | Examples (benchmark and probes) | `tests/draft/valid/` on the run's branch |
 | Best model so far | git tag `best/<id>` and its sha in the run's `state.json` |
 | Round, temperature, seed, cursors, energy history | `experiment/runs/<id>/state.json` |
-| Round records | `experiment/runs/<id>/round-NNN.json` |
+| Round records | `experiment/runs/<id>/round-NNN/record.json` |
 | Probe sources | `experiment/runs/<id>/probes/<probe>/sources/`, hashed |
 | Weights, thresholds, schedule, panel, models, tool versions | `experiment/config.json` |
-| Findings, moves, gates and decisions | beads, labelled `run:<id>` |
+| Findings and moves | `experiment/runs/<id>/round-NNN/findings/` and `moves/`, written once |
+| Every decision about them | `experiment/runs/<id>/events.jsonl`, append-only |
+| Gates | `experiment/runs/<id>/gates/` |
 | Anchor readings | `anchors/` |
+
+The full layout is under [Records](#records). Everything a run needs is on its branch, so energy at any commit can be recomputed from that commit alone. Beads tracks the work of building the apparatus and is never read by a run.
 
 S0, the starting state of every run, is the empty model: the document envelope (`id`, `version`, `intentSpec`, `imports`), an empty rule catalog, and the pinned anchor readings as text. `make test` passes on it.
 
@@ -55,7 +59,7 @@ E(S) = 30·Reject + 10·Blocker + 3·Major + 1·Minor    open accepted findings 
      + 50·departures                                 uncited schema elements + departures.yaml entries
 ```
 
-**Findings** count only once triage accepts them. Rejected and duplicate findings count for nothing, so triage rejects anything out of scope instead of carrying it. Accepted findings left over when a round hits its move cap stay open and keep counting, so a backlog can't hide.
+**Findings** count only once triage accepts them, and stop counting when an event resolves or supersedes them. Rejected and duplicate findings count for nothing, so triage rejects anything out of scope instead of carrying it. Accepted findings left over when a round hits its move cap stay open and keep counting, so a backlog can't hide.
 
 **Departures** are counted statically. A schema element or catalog rule that cites no anchor item (an `<PREFIX>-E<n>`, `-R<n>` or `-C<n>` from `anchors/`) counts as one, and so does each entry in `departures.yaml`. A departure is weighted far above a Blocker, so leaving an anchor pays off only when it resolves several Blockers' worth of findings (INV-9, INV-10). An entry in `departures.yaml` needs a resolved human gate.
 
@@ -120,7 +124,7 @@ A move is one change, with a size:
 | structural | adding, removing, merging or splitting an element; retargeting a link |
 | unifying | merging concepts across disciplines (INV-12) |
 
-Most moves come from accepted findings. Triage merges findings that need the same change into one move, which lists the others it resolves with `resolves:` labels. While the search is hot or warm, an explorer also proposes up to three moves nobody asked for, such as removing an element to see whether the examples can still say everything, merging two that mean the same thing, or re-anchoring something to what its anchor actually says. These are annealing's random perturbations, aimed instead of random.
+Most moves come from accepted findings. Triage merges findings that need the same change into one move, which lists the others it resolves in its `resolves` field. While the search is hot or warm, an explorer also proposes up to three moves nobody asked for, such as removing an element to see whether the examples can still say everything, merging two that mean the same thing, or re-anchoring something to what its anchor actually says. These are annealing's random perturbations, aimed instead of random.
 
 A move that changes a rule changes its catalog statement, its conformance cases and its reference checker function in the same commit, and every new schema element or rule cites the anchor item it comes from.
 
@@ -147,7 +151,7 @@ A run stops when it's frozen, benchmark energy didn't fall since the previous ro
 
 ## Multiple runs
 
-Annealing depends on its path and agent judgment isn't deterministic, so one run is one sample. The experiment runs K independent replicates (K=3 to start), identical except for the seed. Each has its own branch `run/<id>`, `experiment/runs/<id>/`, best tag `best/<id>` and beads label `run:<id>`. K, max rounds and the seeds are fixed in `config.json` before run 1, and runs are added only if the spread is too wide to conclude anything.
+Annealing depends on its path and agent judgment isn't deterministic, so one run is one sample. The experiment runs K independent replicates (K=3 to start), identical except for the seed. Each has its own branch `run/<id>`, `experiment/runs/<id>/`, and best tag `best/<id>`. Runs share no state, so they can run in parallel or one after another. K, max rounds and the seeds are fixed in `config.json` before run 1, and runs are added only if the spread is too wide to conclude anything.
 
 When every run has stopped, the run with the lowest held-out energy E_test ships. A structure that several runs reach on their own is treated as robust, since it's less likely to be an accident of one path.
 
@@ -178,30 +182,60 @@ flowchart TD
 
 Each agent step gets a bundle the script assembles and hashes, and returns JSON the script validates before it writes anything. Output that doesn't validate fails the step, and the script retries it once with the same bundle, then stops for a human.
 
-1. **Begin** (script). Refuses to start if `config.json` differs from the run's starting config. Draws the probe and the specialists with the round's seed, snapshots the probe's sources, and pours the round's beads.
+1. **Begin** (script). Refuses to start if `config.json` differs from the run's starting config. Draws the probe and the specialists with the round's seed, snapshots the probe's sources, and writes the round's draw to `round-NNN/draw.json`.
 2. **Author** (agent). Bundle: the model, the anchor readings, the probe's sources, two benchmark examples for style. Writes the probe as an example document at the stage that fits the product, modelling what the product intends from its own material, with citations to the snapshot. Ends with a "Couldn't express" section. Fixes the example, not the model, until `make test` reports no errors.
 3. **Review** (agent, one per panelist, in parallel). Bundle: the model, the reviewer's anchors, its examples, their `make test` output, and one change request. Returns findings and "good" observations. Doesn't refile what `make test` already reports.
-4. **Triage** (agent). Bundle: this round's findings, open `critic-of` findings, and earlier decisions exported from beads. For each finding: duplicate, reject (out of scope per INV-1, or not needed by any example per INV-10), accept with a size, or accept and gate for a human. Merges findings that need the same change into one move and orders moves that build on each other. Rejects repeats of earlier rejections unless they bring new evidence.
+4. **Triage** (agent). Bundle: this round's findings, open findings from the critic, and every earlier finding and decision in the run, replayed from `events.jsonl`. For each finding: duplicate, reject (out of scope per INV-1, or not needed by any example per INV-10), accept with a size, or accept and gate for a human. Merges findings that need the same change into one move and orders moves that build on each other. Rejects repeats of earlier rejections unless they bring new evidence.
 5. **Measure** (script). Computes E and E-probe, reverts uphill moves that didn't pay off, sets the temperature, updates `best/<id>`, and runs the stop check.
 6. **Explore** (agent, hot and warm only). Bundle: the model, the round's findings, the state. Proposes up to three moves, each tested in a scratch copy with `make test`.
-7. **Moves** (script loop, one at a time, up to N). The script picks the next move that's ready, not gated, allowed at this temperature and not yet judged this round. The **fixer** (agent, in a worktree) makes the change at that size and no larger, and runs `make test`. If it needs a larger size, an invariant change or an undeclared departure, it returns `escalated` and the script gates the move. The **critic** (agent) re-reviews. The script measures ΔE and keeps or reverts.
+7. **Moves** (script loop, one at a time, up to N). The script picks the next move that's ready, not gated, allowed at this temperature and not yet judged this round. The **fixer** (agent, in a worktree) makes the change at that size and no larger, and runs `make test`. If it needs a larger size, an invariant change or an undeclared departure, it returns `escalated` and the script gates the move. The **critic** (agent) re-reviews. The script measures ΔE and keeps the move or reverts it with a new commit that reverses it.
 8. **End** (script). The probe joins the benchmark, and the round record is written: protocol and config hash, `anneal.py` commit, the model ID and skill commit for every step, every bundle hash, the draws, E and E-probe, and every move's ΔE and decision.
 
 ### Gates
 
-A move gets a human gate when it would create, change or contradict an invariant, add a departure, change this protocol (skills, config, schemas, this file), or when its finding is rated Reject. Open gates don't stop a run: gated moves wait and the script skips them. To decide one, the human comments the decision on the move and resolves the gate, and the move is ready in the current or next round.
+A move gets a human gate when it would create, change or contradict an invariant, add a departure, change this protocol (skills, config, schemas, this file), or when its finding is rated Reject. The script writes `gates/<gate-id>.json` with the move, the question and `decision: null`. Open gates don't stop a run: gated moves wait and the script skips them.
 
-## Labels
+To decide one, the human sets `decision` to `approve`, `approve-with-changes` or `reject`, writes a `rationale`, and commits on the run's branch. At its next step the script appends a `gate-decided` event, and an approved move is ready in the current or next round. A gate file is the only place a human writes into a run.
 
-| Label | On | Meaning |
+### Reverts and resets
+
+Nothing in a run's history is rewritten. A reverted move is undone by a new commit. A reset to `best/<id>`, which needs a human decision, restores the model from the tag in a new commit and appends a `reset` event that supersedes the findings filed against the discarded model.
+
+## Records
+
+Each run's files, on its branch:
+
+```
+experiment/runs/<id>/
+  state.json                     round, temperature, seed, cursors, energy history
+  events.jsonl                   every decision, append-only
+  gates/<gate-id>.json           the one file a human edits
+  probes/<probe>/sources/        hashed snapshots of each probe's public material
+  round-NNN/
+    draw.json                    probe and panel
+    findings/<finding-id>.json   written once by a review or critic step
+    moves/<move-id>.json         written once by triage or the explorer
+    record.json                  the round record
+```
+
+**Findings** have an id `r<NNN>-<persona>-<n>` and carry: run, round, persona, step, severity, kind, goal, examples, target, evidence, proposal, and for a critic's finding the move it's filed against.
+
+**Moves** have an id `r<NNN>-m<n>` and carry: source (`finding` or `explorer`), the findings they target and the others they resolve, size, the moves they come after, and the change proposed.
+
+**Events** are one JSON object per line with a sequence number, the step and commit that wrote it, a type, the record it's about, and data. The types:
+
+| Event | Written by | Means |
 |---|---|---|
-| `run:<id>`, `round:<n>` | everything | Which run and round |
-| `finding`, `persona:<p>`, `example:<e>`, `severity:<reject\|blocker\|major\|minor>`, `kind:<gap\|friction\|bad\|excess>`, `goal:<simple\|complete\|accurate\|composable\|agent-friendly\|accountable>` | findings | Who found what, where, and which goal it fails |
-| `triage:accept`, `triage:human` | findings | The triage decision |
-| `move`, `size:<local\|additive\|structural\|unifying>`, `source:<finding\|explorer>` | moves | An accepted finding becomes a move when triage sizes it |
-| `resolves:<finding>` | moves | Other findings the move claims to resolve |
-| `critic-of:<move>` | findings | Filed by the critic against a move |
-| `move:kept`, `move:uphill`, `move:reverted` | moves | Set by the script |
+| `triaged` | triage | accept (with size), reject (with reason), or duplicate (of which finding) |
+| `gate-opened`, `gate-decided` | script | a move is waiting for, or has, a human decision |
+| `move-started` | script | the fixer started, with size, departures and errors at the starting commit |
+| `escalated` | script, from the fixer | the move needs more than its size allows |
+| `resolved` | script, from the critic | a target finding is resolved by a commit |
+| `move-judged` | script | ΔE with its arithmetic, and kept, kept uphill or reverted |
+| `uphill-reverted` | script | an uphill move reverted at measure |
+| `reset` | script, on a human decision | the model was restored from `best/<id>` |
+
+A finding's status (open, accepted, rejected, duplicate, resolved, superseded) and a move's (ready, gated, kept, reverted) come from replaying the events, so `anneal.py status`, the ready queue and energy all read the same history the same way.
 
 ## Journal
 
