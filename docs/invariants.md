@@ -8,7 +8,7 @@ These define the experiment:
 
 - **INV-1. Intent only.** The model describes what a product is meant to be, never what is observed at runtime. Detecting drift between intent and reality, and compiling intent into a running product, are out of scope.
 - **INV-9. Established models are the anchors.** The eleven pinned anchors (see `anchors/`) are the source the model draws from. When a design question turns on principle, the answer starts from what the anchor says and why.
-- **INV-10. Every change earns its place.** Every addition is justified by an example that needs it. Departing from an anchor needs review and a human decision, and is accepted only when unification is worth the cost of leaving a model people already know. Simplicity alone is never reason enough.
+- **INV-10. Every change earns its place.** Every addition is justified by an example that needs it. Departing from an anchor needs review: it's declared with its reason, reviewed like any other change, and weighted heavily, so it's accepted only when unification is worth the cost of leaving a model people already know. (Amended 2026-12-16 by human decision: a departure no longer needs a human decision of its own.) Simplicity alone is never reason enough.
 - **INV-12. Each concept exists once.** Every discipline shares one model, and their items link to each other directly. When two disciplines mean the same thing, they use the same entity. When they mean different things, the model names the difference.
 
 This defines the deliverable's form:

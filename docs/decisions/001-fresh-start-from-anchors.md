@@ -63,7 +63,7 @@ A fresh clone then showed that the beads behind rounds 1 and 2 had never been pu
 9. **How the experiment runs.** These were decided alongside the restart and are written up in the protocol (`is-7zz.5`):
    - Findings are rated Reject, Blocker, Major or Minor, replacing P1 to P3, with proposed weights of 30, 10, 3 and 1.
    - Every reviewer persona and role is a versioned skill.
-   - A script (`experiment/run.py`) orchestrates the run, not an agent session. Each agent runs in a nono sandbox with network access only to the model API and read access only to its context bundle, and emits JSON. The script owns beads, git and run records, so a round can be audited and replayed.
+   - A script (`anneal`, in `experiment/anneal/`) orchestrates the run, not an agent session. Each agent runs in a nono sandbox with network access only to the model API and read access only to its context bundle, and emits JSON. The script owns beads, git and run records, so a round can be audited and replayed.
    - Agent models, tool versions and the harness commit are pinned per run and recorded per round.
    - The search runs as K independent replicates (K=3 to start) that differ only in seed, compared on a held-out test set that no run ever sees as a probe (`is-7zz.14`, `is-7zz.15`).
 
