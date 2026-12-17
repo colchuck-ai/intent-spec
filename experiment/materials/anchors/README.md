@@ -1,6 +1,6 @@
 # Anchors
 
-Each file here is our pinned reading of one established model: what it says, at a fixed version, broken into numbered items that the schema and the rule catalog cite. The readings are what INV-9 and INV-10 measure against. A schema element or rule that cites no anchor item is a departure and needs an entry in `departures.yaml`, so the readings decide what counts as one ([ADR-001](../docs/decisions/001-fresh-start-from-anchors.md)).
+Each file here is our pinned reading of one established model: what it says, at a fixed version, broken into numbered items that reviewers and the model can cite. The readings are what INV-9 and INV-10 measure against. Each reviewer persona carries the readings of the anchors it speaks for, and files findings when the model can't express them or bends them out of shape, so the readings decide what counts as a departure ([ADR-001](../../../docs/decisions/001-fresh-start-from-anchors.md), [ADR-008](../../../docs/decisions/008-plain-threshold-annealing.md)).
 
 | File | Anchor | Question it answers |
 |---|---|---|
@@ -15,6 +15,8 @@ Each file here is our pinned reading of one established model: what it says, at 
 | [openslo.md](openslo.md) | OpenSLO | What reliability does the product promise? |
 | [sp800-34.md](sp800-34.md) | NIST SP 800-34 Rev. 1 | How does it keep running, or recover, after a disruption? |
 | [raci.md](raci.md) | RACI | Who is responsible and accountable for each piece of intent? |
+| pep1.md (to write) | PEP 1, *PEP Purpose and Guidelines* | How is a change to the product's intent proposed, reviewed, decided and taken in? |
+| madr.md (to write) | MADR 4.0.0 | Which decisions shaped the product, what was weighed, and why was this chosen? |
 
 ## Format
 
@@ -35,4 +37,4 @@ Numbers are stable. Once a reading is approved, an item keeps its number for the
 
 ## Sources
 
-Source PDFs and books are never committed. Proprietary sources (HCGF, the ODI books, the STRIDE book, PMBOK) are paraphrased with citations, and a human signs off on each of those readings before round 1.
+Source PDFs and books are never committed. Proprietary sources (HCGF, the ODI books, the STRIDE book, PMBOK) are paraphrased with citations, and a human signs off on each of those readings before the first build run.

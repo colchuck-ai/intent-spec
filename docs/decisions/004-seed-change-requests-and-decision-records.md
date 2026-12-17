@@ -1,9 +1,9 @@
 # ADR-004: Seed S0 with a change request and a decision record
 
-- **Status:** accepted
+- **Status:** superseded by [ADR-005](005-change-and-decision-anchors.md) (its first consequence, that the anchor readings are inputs beside S0, still stands)
 - **Date:** 2026-12-16
 - **Tracking:** `is-7zz.21`
-- **Amends:** [ADR-001](001-fresh-start-from-anchors.md) point 1, where S0 is only the document envelope
+- **Amends:** [ADR-001](001-fresh-start-from-anchors.md) point 1, where S0 is the document envelope plus the anchor readings
 
 ## Context
 
@@ -53,6 +53,7 @@ These are features of the model for the people who use it, not apparatus of the 
 
 ## Consequences
 
+- The anchor readings aren't part of S0. ADR-001 point 1 lists them in it, but they're inputs pinned by hash beside S0: no move can change them, and they reach the search only through bundles, persona grounding and the departure term in energy. S0 is what the search changes: the envelope, the two seed elements and an empty rule catalog.
 - S0 isn't empty any more. ADR-001's reason for not seeding S0, that seeded items enter without the findings that earned them (INV-10), doesn't apply here. These two are required by an invariant, not proposed as concepts the search should find.
 - Reviewers can file findings against the two elements like any other, except a proposal to remove one, which triage declines as an invariant change.
 - Examples may use them. A probe's document can carry change requests and decision records where its sources show them.

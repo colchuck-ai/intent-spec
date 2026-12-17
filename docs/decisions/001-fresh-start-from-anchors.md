@@ -3,7 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-12-16
 - **Tracking:** beads epic `is-7zz` (this record is `is-7zz.1`)
-- **Amended by:** [ADR-002](002-run-state-in-git.md) (point 9: run state lives in git, not beads); [ADR-004](004-seed-change-requests-and-decision-records.md) (point 1: S0 holds two seed elements)
+- **Amended by:** [ADR-002](002-run-state-in-git.md) (point 9: run state lives in git, not beads); [ADR-004](004-seed-change-requests-and-decision-records.md) (point 1: S0 holds two seed elements, and the anchor readings are inputs beside it, not part of it); [ADR-005](005-change-and-decision-anchors.md) (point 1: S0 is the envelope and an empty rule catalog again, with no seed elements; point 2: two more anchors, PEP 1 and MADR, for thirteen)
 - **Supersedes:** the v1 decision records (`ADRs/001-schema-and-rego-rules.md`, `ADRs/002-prose-rules-and-resolution.md`), kept under the tag `archive/erd-model`. Decision record numbers restart at 001 for v2.
 
 ## Context

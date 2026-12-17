@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-12-16
 - **Tracking:** `is-7zz.19`
+- **Amended by:** [ADR-006](006-no-round-zero.md) (points 5 and 6: there's no round 0, so a run's sequence has one probe per round, and round 1 pins the inputs); [ADR-007](007-findings-last-one-round.md) (point 1 and the consequence about `work/`: there's no best copy, and the run's result is its final model, copied to `final/`)
 - **Amends:** [ADR-002](002-run-state-in-git.md) points 1, 3 and 5, where a run lives on its own branch and the script commits after every step
 
 ## Context
@@ -25,13 +26,13 @@ The inputs have a similar problem. Begin fetched each probe's sources partway th
 
 5. **Every input is pinned before any run.** `anneal prepare` runs on `main` before the dry run, and again before run 1 only if the dry run changes K or max rounds:
    - The probe pool is already pinned: a snapshot of awesome-selfhosted-data at a recorded commit.
-   - It draws the held-out set first, then each run's whole probe sequence with that run's seed (round 0's three, plus one per round up to max rounds), and a few spares.
+   - It draws the held-out set first, then each run's whole probe sequence with that run's seed (one per round up to max rounds; [ADR-006](006-no-round-zero.md) dropped round 0's three), and a few spares.
    - For each drawn product it resolves the source repository to a commit and fetches the whole repository at that commit into a local cache, `experiment/cache/`, which isn't committed. A product over the size cap, or one whose repository can't be fetched, is replaced by the next spare, so a run never has to skip a probe.
    - It writes `experiment/data/inputs.json`, which is committed. It holds the pool's commit, the held-out products, each run's probe sequence, and each product's repository URL, commit and content hash.
 
    A run reads sources only from the cache and checks each one against `inputs.json`. It has no network except the model API. A product's sources are its repository. Docs sites and other web pages aren't fetched, because a web page can't be pinned to a commit.
 
-6. **Changing an input is a protocol change.** Round 0 pins `inputs.json` by hash along with the config and skills. A new pool snapshot, a re-fetch at a newer commit or a different held-out set bumps the protocol version and takes effect in a new run.
+6. **Changing an input is a protocol change.** Round 1 pins `inputs.json` by hash ([ADR-006](006-no-round-zero.md); round 0 did before it was dropped) along with the config and skills. A new pool snapshot, a re-fetch at a newer commit or a different held-out set bumps the protocol version and takes effect in a new run.
 
 ## Options considered
 
