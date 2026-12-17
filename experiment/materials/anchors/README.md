@@ -15,8 +15,8 @@ Each file here is our pinned reading of one established model: what it says, at 
 | [openslo.md](openslo.md) | OpenSLO | What reliability does the product promise? |
 | [sp800-34.md](sp800-34.md) | NIST SP 800-34 Rev. 1 | How does it keep running, or recover, after a disruption? |
 | [raci.md](raci.md) | RACI | Who is responsible and accountable for each piece of intent? |
-| pep1.md (to write) | PEP 1, *PEP Purpose and Guidelines* | How is a change to the product's intent proposed, reviewed, decided and taken in? |
-| madr.md (to write) | MADR 4.0.0 | Which decisions shaped the product, what was weighed, and why was this chosen? |
+| [pep1.md](pep1.md) | PEP 1, *PEP Purpose and Guidelines* | How is a change to the product's intent proposed, reviewed, decided and taken in? |
+| [madr.md](madr.md) | MADR 4.0.0 | Which decisions shaped the product, what was weighed, and why was this chosen? |
 
 ## Format
 
