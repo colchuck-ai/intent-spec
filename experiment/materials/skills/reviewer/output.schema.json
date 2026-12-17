@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "intent-spec/experiment/skills/reviewer/output.schema.json",
+  "title": "Reviewer call output",
+  "description": "What one persona returns for one measurement. The script adds each finding's id (m<NNN>-<persona>-<n>), run, measurement and persona.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "findings",
+    "for_owner",
+    "observations"
+  ],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "for_owner": {
+      "description": "Needs that only recording runtime observations, or a change to an invariant, the protocol or an anchor reading, could meet. Never counted in energy.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/request"
+      }
+    },
+    "observations": {
+      "description": "What you noticed beyond your findings, for the chronicler only. Never read by energy or shown to another reviewer.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "kind",
+        "goal",
+        "writeups",
+        "target",
+        "items",
+        "evidence",
+        "proposal"
+      ],
+      "properties": {
+        "severity": {
+          "enum": [
+            "reject",
+            "blocker",
+            "major",
+            "minor"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "gap",
+            "friction",
+            "bad",
+            "excess"
+          ]
+        },
+        "goal": {
+          "enum": [
+            "simple",
+            "complete",
+            "accurate",
+            "composable",
+            "agent-friendly",
+            "accountable"
+          ]
+        },
+        "writeups": {
+          "description": "Product ids, exactly as the bundle names them, of the write-ups the evidence comes from. Empty for kind excess, at least one otherwise.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "target": {
+          "description": "The model item the finding is about: a path under model/, then # and a JSON pointer into that file (model/schema.json#/$defs/x). For a gap, the item that should hold what's missing, or the file's root (#) if none does.",
+          "type": "string",
+          "pattern": "^model/[^#]+#(/.*)?$"
+        },
+        "items": {
+          "description": "Anchor item IDs the finding rests on, only from the persona skill's metadata items. May be empty where no anchor item bears on the finding.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]+-[ERC][0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "description": "Quotes, each with where it's from.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "quote"
+            ],
+            "properties": {
+              "from": {
+                "description": "writeup:<product>, source:<product>:<path>, cannot-express:<product>, test-output:<product>, model:model/<file>#<pointer>, or reading:<file>#<heading>",
+                "type": "string",
+                "pattern": "^((writeup|cannot-express|test-output):[^:]+|source:[^:]+:.+|model:model/[^#]+#.*|reading:[^#]+#.+)$"
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Copied exactly from the file `from` names."
+              }
+            }
+          }
+        },
+        "proposal": {
+          "description": "What the model should be able to say, or stop saying, in words: no element names or syntax.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "excess"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "writeups": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "writeups": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "what",
+        "why"
+      ],
+      "properties": {
+        "what": {
+          "description": "The runtime fact, invariant, protocol part or reading, and the change asked for.",
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "description": "The need it would meet, quoted from a write-up where there is one.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

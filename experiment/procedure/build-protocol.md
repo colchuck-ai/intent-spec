@@ -158,11 +158,11 @@ The panel is fixed: the same fourteen personas review every measurement, so ever
 - agent-user
 - simplicity-advocate
 
-Each persona's skill lists the anchor items it reviews against, in frontmatter the script can read, and together they cover every anchor. The skill's `metadata` holds string keys: `role` is `persona`; `anchors` lists the readings it carries, by file name without `.md` (`pep1 madr`); `items` lists every item ID it reviews against, and `excluded` (optional) the items of its readings it leaves out, with the reason in the skill's text. IDs are separated by spaces, with no ranges. A persona's bundle holds the readings its `anchors` names. `anneal` refuses to start a run unless every ID in `items` and `excluded` exists in one of the persona's readings, and every item of every reading is in some persona's `items` or `excluded`. Agent-user and simplicity-advocate cut across all of them: simplicity-advocate files `excess` findings against what no write-up needs (INV-10, *every change earns its place*).
+Each persona's skill lists the anchor items it reviews against, in frontmatter the script can read, and together they cover every anchor. The skill's `metadata` holds string keys: `role` is `persona`; `anchors` lists the readings it carries, by file name without `.md` (`pep1 madr`); `items` lists every item ID it reviews against, and `excluded` (optional) the items of its readings it leaves out, with the reason in the skill's text. A role skill (reviewer, checker, author, fixer, chronicler) has only `role`, set to its name. IDs are separated by spaces, with no ranges. A persona's bundle holds the readings its `anchors` names. `anneal` refuses to start a run unless every ID in `items` and `excluded` exists in one of the persona's readings, and every item of every reading is in some persona's `items` or `excluded`. Agent-user and simplicity-advocate cut across all of them: simplicity-advocate files `excess` findings against what no write-up needs (INV-10, *every change earns its place*).
 
 ### Findings
 
-Every finding has a target, evidence and a proposal. The target is an item in the model, addressed by a JSON pointer. The evidence is what a write-up needed, quoted from it, from the source files it cites, or from an author's list of what it couldn't express. The proposal is the change the persona would make. A finding also carries a severity, a kind and a goal. Only the severity enters energy. Kind and goal are for reporting.
+Every finding has a target, evidence and a proposal. The target is an item in the model, addressed by a JSON pointer. For a gap or friction, the evidence is what a write-up needed, quoted from it, from the source files it cites, or from an author's list of what it couldn't express. The proposal is the change the persona would make. The reviewer skill says what the evidence must show for each kind of finding, and how findings are split and targeted. A finding also carries a severity, a kind and a goal. Only the severity enters energy. Kind and goal are for reporting.
 
 | Severity | Weight | Meaning |
 |---|---|---|
@@ -359,7 +359,7 @@ experiment/results/runs/<id>/
 
 `measure-000/draw.json` records the hashes of S0, `config.json`, `inputs.json`, the skills, the call schemas, the anchor readings and `anneal`'s own code. Every later measurement refuses to start if any of them differ.
 
-**Findings** have an id `m<NNN>-<persona>-<n>` and carry: run, measurement, persona, severity, kind, goal, the write-ups they cite, target, evidence and proposal.
+**Findings** have an id `m<NNN>-<persona>-<n>` and carry: run, measurement, persona, severity, kind, goal, the write-ups they cite, target, the anchor items they rest on, evidence and proposal.
 
 **Events** are one JSON object per line with a sequence number, a type, the record it's about, the hash of the current state after it, and data:
 
