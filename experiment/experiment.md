@@ -31,9 +31,8 @@ So the hypothesis also predicts where the gain is largest: **the model's advanta
 | Pinned inputs: the build's pool, the test set and the selection set, each product at a commit | `materials/products/inputs.json` | written by `anneal prepare` in step 0 |
 | Build skills: the panel's personas and the author, fixer, checker and chronicler roles | `materials/skills/` | to write |
 | Experiment skills: the Summary and anchor preparers, the task agent and the judge | `materials/skills/` | to write |
-| Task suite: understanding and building tasks, tagged by discipline | `materials/tasks/` | to write |
+| Task suite: twelve understanding and building tasks, tagged by discipline | [`materials/tasks/`](materials/tasks/README.md) | approved |
 | Answer keys, written from sources alone | `materials/answer-keys/` | to write in step 0 |
-| Format validators for building tasks (OpenSLO, OSCAL and the like) | pinned in `materials/config.json` | to choose |
 | LLMs for the build's agents, the preparers, the task agent and the judge | pinned in `materials/config.json` | to choose |
 | `anneal`: the program that runs the build and the experiment's calls | `procedure/anneal/` | to write |
 | nono, the sandbox every agent runs in | pinned in `materials/config.json` | to pin |

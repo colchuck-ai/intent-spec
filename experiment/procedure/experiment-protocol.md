@@ -18,7 +18,7 @@ Both are pinned in `inputs.json` and excluded from every run's draws, so no auth
 A task asks the task agent about one product, or asks it to make something from one product. There are two kinds:
 
 - **Understanding tasks.** Questions about the product's intent with known answers: who must approve dropping a control, which threats apply to a data flow, which outcomes a container serves, what a function's recovery objective is. Answers are scored mechanically where the answer is a name or a set.
-- **Building tasks.** The agent produces something: a threat model for a new feature, an OpenSLO definition, an OSCAL control mapping, a change plan routed to the right approvers, a C4 container view, a recovery plan.
+- **Building tasks.** The agent does a piece of work on the product: a threat model for a new feature, a monitoring plan, a design note for a new capability, a security review of a proposed change, a change proposal routed to the right approvers, a recovery plan. The output is a plain document, never one in an anchor's format or the model's, since a condition that already holds such a document for the product could copy it instead of doing the task.
 
 Each task is tagged with the disciplines it needs. A **cross-discipline** task needs two or more, such as which approver signs off a change that weakens a control mitigating a threat on a data flow. The hypothesis predicts the model's advantage over Anchors is largest on these ([`experiment.md`](../experiment.md#hypothesis)), so the suite has enough of both kinds to compare them.
 
@@ -75,7 +75,7 @@ Each task on each product runs as several independent trials in each condition a
 A score must not reward the format of one condition:
 
 - Understanding answers are scored against the answer key, mechanically where the answer is a name or a set.
-- Building outputs are scored on validity against their own format's validator (OpenSLO, OSCAL and the like, pinned in step 0), coverage against the answer key, traceability to the product's sources, and a short rubric.
+- Building outputs are scored on coverage against the answer key, traceability to the product's sources, and a short rubric.
 - Traceability counts citations to the product's sources, never to model items, since only the Model condition has model items to cite.
 - The rubric is scored by a **judge**: an agent kept apart from the build's panel, with its own skill, calibrated in step 0 on outputs with known defects, like the personas in the build ([Calibrating the personas](build-protocol.md#calibrating-the-personas)).
 - The judge sees outputs with the condition hidden, and anything in an output that names its condition is removed first.
@@ -89,7 +89,7 @@ The plan is fixed in step 0, before any build run starts, and the results are re
 Every trial gets a score from 0 to 1.
 
 - **Understanding.** An answer that's one name scores 1 if it matches the key after normalizing case, spacing and aliases the key lists, and 0 otherwise. An answer that's a set scores its F1 against the key's set.
-- **Building.** The mean of four parts, each from 0 to 1: **validity**, 1 if the output passes its format's validator and 0 if not, left out for a format with no validator; **coverage**, the share of the key's required items the output contains; **traceability**, the share of the items it covers that cite a source file supporting them; and the **rubric**, scaled to 0 to 1. The judge decides coverage and traceability item by item against the key, and scores the rubric.
+- **Building.** The mean of three parts, each from 0 to 1: **coverage**, the share of the key's required items the output contains; **traceability**, the share of the items it covers that cite a source file supporting them; and the **rubric**, scaled to 0 to 1. The judge decides coverage and traceability item by item against the key, and scores the rubric.
 - A trial whose output is missing, malformed or over budget scores 0. That's the task agent's failure in that condition. A trial lost to an infrastructure failure, such as an API error or a sandbox that doesn't start, is run again.
 
 A task's score is the mean of its trials. A product's score in a condition or arm is the mean of its tasks' scores. The suite gives every product the same number of understanding and building tasks, so the two kinds weigh the same.
