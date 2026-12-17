@@ -158,7 +158,7 @@ The panel is fixed: the same fourteen personas review every measurement, so ever
 - agent-user
 - simplicity-advocate
 
-Each persona's skill lists the anchor items it reviews against, in frontmatter the script can read, and together they cover every anchor. Agent-user and simplicity-advocate cut across all of them: simplicity-advocate files `excess` findings against what no write-up needs (INV-10, *every change earns its place*).
+Each persona's skill lists the anchor items it reviews against, in frontmatter the script can read, and together they cover every anchor. The skill's `metadata` holds string keys: `role` is `persona`; `anchors` lists the readings it carries, by file name without `.md` (`pep1 madr`); `items` lists every item ID it reviews against, and `excluded` (optional) the items of its readings it leaves out, with the reason in the skill's text. IDs are separated by spaces, with no ranges. A persona's bundle holds the readings its `anchors` names. `anneal` refuses to start a run unless every ID in `items` and `excluded` exists in one of the persona's readings, and every item of every reading is in some persona's `items` or `excluded`. Agent-user and simplicity-advocate cut across all of them: simplicity-advocate files `excess` findings against what no write-up needs (INV-10, *every change earns its place*).
 
 ### Findings
 
