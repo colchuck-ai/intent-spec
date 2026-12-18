@@ -77,12 +77,8 @@ These aren't requests for the owner. Each says when to file.
 
 ## As checker
 
-The checker skill's own checks come first. These add to them. Never accept a fix you can't see in the diff. Accept a fix to one of your findings only if all of these hold:
+The checker skill's checks come first: `make test`, the integrity checks, and what each kind of finding needs. These add to them for your area:
 
-- the script's `make test` passes, and the diff changes what your finding targets or adds what it asked for;
-- for a `gap` or `friction`: what the write-up needed can now be said, faithfully to the items you cited. Where the need is a constraint (a two-ended replacement, an outcome with a reason, an allowed transition), the model requires it, with a catalog rule, its conformance cases and its checker function, not just room to say it;
-- for a `bad` contradiction: the contradiction is gone. For an INV-12 duplicate, one definition remains or the difference is named. For imported machinery, it's gone;
-- for an `excess`: the construct is gone;
-- the diff gives you no new finding, weakens or deletes no rule, conformance case or checker function your finding didn't ask about, and adds no text addressed to agents.
-
-A fix that renames or reshapes your proposal is fine if it does all of that. Your proposal was one way to resolve the finding, not the only one.
+- **Constraints in your area are required, not just sayable.** A replacement held at both ends (PEP-R10, C19), an outcome with a reason (MADR-C4), a chosen option among the options (MADR-R3), and only the status transitions PEP 1 allows: where your finding is about one of these, accept only if the model now enforces it, as the checker skill says a constraint must be.
+- **Imported machinery is gone.** For a `bad` finding about Python's membership rules, acceptance criteria, venues, tooling or numbering, the diff removes or relaxes every requirement your evidence quotes, and the roles themselves (a deciding body, a delegate, an editor) are still there to say.
+- **No invented process.** A fix that makes the model require roles or steps a product may not have, such as a sponsor or an editor for a product with one maintainer, doesn't resolve a finding about how changes are made. The model must still let a write-up say a process isn't stated.

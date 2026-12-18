@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "intent-spec/experiment/materials/skills/checker/output.schema.json",
+  "title": "Checker call output",
+  "description": "What one filing persona returns for one fix attempt: a verdict on each of its own picked findings, each once.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdicts",
+    "observations"
+  ],
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/verdict"
+      }
+    },
+    "observations": {
+      "description": "What you noticed beyond your verdicts, for the chronicler only. Never read by energy or shown to the fixer.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding",
+        "accepted",
+        "reason",
+        "diff"
+      ],
+      "properties": {
+        "finding": {
+          "description": "The finding's id, copied exactly from the bundle.",
+          "type": "string",
+          "pattern": "^m[0-9]{3}-[a-z][a-z0-9-]*-[0-9]+$"
+        },
+        "accepted": {
+          "description": "true if the diff resolves the finding and passes every check; false otherwise.",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "Accepted: how the diff resolves the finding. Rejected: what's missing or wrong, for the fixer to act on.",
+          "type": "string",
+          "minLength": 1
+        },
+        "diff": {
+          "description": "Quotes from the diff: whole consecutive lines copied exactly with their leading +, - or space, joined with \\n; at least one line of each a changed line (+ or -, not a +++ or --- header). At least one when accepted.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "pattern": "(^|\\n)(\\+(?!\\+\\+ )|-(?!-- ))"
+          },
+          "uniqueItems": true
+        }
+      },
+      "if": {
+        "properties": {
+          "accepted": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diff": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}

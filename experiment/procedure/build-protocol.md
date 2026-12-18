@@ -194,7 +194,7 @@ A neighbour is the current state with up to n of its findings fixed.
 
 **Fix.** The fixer (an agent, in a scratch copy) gets the model, the picked findings with their evidence, the write-ups they cite, and the anchor readings of the personas that filed them. It changes the model so the findings are resolved, and runs `make test`. The script then applies the fixer's diff to a clean copy of the state and runs `make test` on it itself, so a fixer can't report a pass by editing the build files. A change to a rule changes its catalog statement, its conformance cases and its checker function together.
 
-**Check.** For each persona that filed a picked finding, a checker call runs as that persona. It gets the diff, the script's `make test` output and its own findings, and says for each whether the change fixed it, with a reason. Only the filing persona can accept a fix to its own finding.
+**Check.** For each persona that filed a picked finding, a checker call runs as that persona. It gets the diff, the script's `make test` output, its own findings and the step's other picked findings, and says for each of its own whether the change fixed it, with a reason. It sees the others only to tell a change another finding asked for from one nobody asked for. Only the filing persona can accept a fix to its own finding.
 
 **Loop.** If any picked finding isn't accepted, the fixer gets the personas' reasons and tries again in the same scratch copy. After A attempts without every picked finding accepted, the step fails: the neighbour is discarded, the failure is recorded with a notice of which findings resisted, and the step doesn't count: T doesn't move and nothing counts toward freezing. The next step draws again from the same F(s).
 
@@ -202,7 +202,7 @@ A neighbour is the current state with up to n of its findings fixed.
 
 A fixer that finds a finding would need an invariant or protocol change returns `escalated` instead; the step fails the same way, and the finding is listed for the owner.
 
-The check asks only whether the picked findings were fixed. Whether the change broke anything else is for the next measurement to find.
+The check asks only whether the picked findings were fixed, apart from two integrity checks every checker makes on the whole diff: it weakens or deletes no rule, conformance case or part of the reference checker that no picked finding asked about, and adds no text addressed to agents. A diff that fails either has every finding rejected (the checker skill). Whether the change broke anything else is for the next measurement to find.
 
 ## Acceptance
 
