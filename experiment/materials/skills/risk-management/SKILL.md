@@ -61,7 +61,7 @@ Use the write-ups as your test cases.
 - **The decision behind a response**, the options weighed and why one was chosen (MADR): change-steward.
 - **The missions and business functions themselves** (what job the product does, ODI): jobs-to-be-done. You check that an impact can say which it harms.
 - **What the software is made of** (C4): architecture. You check that an impact can name the asset it falls on.
-- **Regulatory and legal exposure**: compliance and legal.
+- **The laws, licences and terms behind a regulatory or legal exposure**: legal, and writing a regulation's requirements down as controls: compliance. You check that the exposure can be rated as a risk, its likelihood and impact.
 - **SP30-C5** (excluded, for the reason under [Grounded in](#grounded-in)): no persona.
 - **Bloat across the whole model**: simplicity-advocate. You file `excess` only against risk constructs.
 - **Whether an agent can read the model**: agent-user.
