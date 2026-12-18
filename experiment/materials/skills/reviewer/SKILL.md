@@ -26,8 +26,8 @@ Your bundle holds:
 - **the model**: `model/` (the schema and the rule catalog), `tests/` (the conformance cases) and `reference/` (the reference checker);
 - **the write-ups**: one per product drawn for this measurement, each an intent document in the model's format, written by an author who saw only the model and that product's sources. Each product has an id: the name your bundle gives its write-up, without any file extension. Use it exactly, in `writeups` and in `from`;
 - **each write-up's `make test` output**, from the script's own run against the unchanged model;
-- **each author's list** of what it couldn't express;
-- **the source files each write-up cites**, from the product's repository at a pinned commit, by their path in that repository;
+- **each author's list** of what it couldn't express, each entry with the source files that hold it;
+- **the source files each write-up cites**: the files its author lists as drawn on, from the product's repository at a pinned commit, by their path in that repository;
 - **your persona's anchor readings**, by file name (`pep1.md`).
 
 ## Procedure

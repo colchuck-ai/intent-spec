@@ -128,7 +128,7 @@ Each run copies S0 into its working model, `work/`. The state is the model alone
 `measure(s)` samples a state's energy. It has three stages:
 
 1. **Draw.** The script takes the measurement's products: m products drawn at random from the pool, spread across tags, with m between 3 and 5 (set by the dry run, [Dry run](#dry-run)). Fewer products make a noisier sample; more products give each reviewer more than it can read well.
-2. **Author** (one agent per product, in parallel). Each author gets the state and its own product's sources, and nothing else: no other product, no anchors. It writes that one product as an intent document in the model's format, citing its repository's files, and lists what it couldn't express. It runs `make test` on its write-up and fixes the write-up, never the model, until it passes or its budget of `make test` runs is spent. The script then takes only the write-up and runs `make test` on it against the unchanged state itself, so an author can't report a pass by editing the reference checker. Errors in that run go to the panel with the write-up.
+2. **Author** (one agent per product, in parallel). Each author gets the state and its own product's sources, and nothing else: no other product, no anchors. It writes that one product as an intent document in the model's format, citing its repository's files, and lists the files it drew on and what it couldn't express (the author skill). It runs `make test` on its write-up and fixes the write-up, never the model, until it passes or its budget of `make test` runs is spent. The script then takes only the write-up and runs `make test` on it against the unchanged state itself, so an author can't report a pass by editing the reference checker. Errors in that run go to the panel with the write-up.
 3. **Review** (one agent per persona, in parallel). The script collects the write-ups, and each persona reviews the state together with all of them: the model, every write-up with its `make test` output and the source files it cites, every author's list of what it couldn't express, and the persona's anchor readings. It returns findings, and observations for the journal ([Journal](#journal)).
 
 E(s) is computed from the panel's findings and the state's size ([Energy](#energy)), and F(s) is the set of findings. A measurement stands alone: nothing from an earlier measurement is shown to the panel or counted in E.
@@ -348,7 +348,7 @@ experiment/results/runs/<id>/
   final/                           the run's output ([Output](#output))
   measure-NNN/                     one per measurement, including re-measurements and the output's; 000 is S0's
     draw.json                      the products; in measure-000, the run's pins
-    writeups/<product>.json        each author's write-up, test output and what it couldn't express
+    writeups/<product>.json        each author's write-up, test output, files drawn on and what it couldn't express
     findings/<finding-id>.json     the panel's findings
   step-NNN/                        one per step, failed or measured
     pick.json                      T, n and the findings picked

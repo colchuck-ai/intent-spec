@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "intent-spec/experiment/materials/skills/author/output.schema.json",
+  "title": "Author call output",
+  "description": "What one author returns for one product, beside the write-up it writes to the path its bundle names. The script adds the product, the write-up and its own make test output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sources",
+    "cannot_express",
+    "observations"
+  ],
+  "properties": {
+    "sources": {
+      "description": "Every repository file the write-up and the cannot_express entries draw on, by path relative to the repository root. The panel gets these files, and only these.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "uniqueItems": true
+    },
+    "cannot_express": {
+      "description": "What the product's sources say it is meant to be that the model had no place for, one entry per kind of thing lost.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "observations": {
+      "description": "What you noticed beyond the write-up and the list, for the chronicler only. Never read by energy or shown to the panel.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "path": {
+      "description": "A file's path relative to the repository root, as it appears in the repository, unquoted: no leading /, no empty, . or .. segment, no trailing /, no backslash or newline.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*//)(?!.*(^|/)\\.{1,2}(/|$))(?!.*/$)[^\\\\\\n]+$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "what",
+        "sources"
+      ],
+      "properties": {
+        "what": {
+          "description": "The thing lost, described in the sources' words with the instances they hold, never as a model change. For a thing said only in part, what was written and what was lost.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "description": "The repository files that hold it; each also in the top-level sources (a JSON Schema can't check this).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}
