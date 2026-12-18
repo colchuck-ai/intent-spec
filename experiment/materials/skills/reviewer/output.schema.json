@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "intent-spec/experiment/skills/reviewer/output.schema.json",
+  "$id": "intent-spec/experiment/materials/skills/reviewer/output.schema.json",
   "title": "Reviewer call output",
   "description": "What one persona returns for one measurement. The script adds each finding's id (m<NNN>-<persona>-<n>), run, measurement and persona.",
   "type": "object",
@@ -106,14 +106,24 @@
             ],
             "properties": {
               "from": {
-                "description": "writeup:<product>, source:<product>:<path>, cannot-express:<product>, test-output:<product>, model:model/<file>#<pointer>, or reading:<file>#<heading>",
+                "description": "writeup:<product>, source:<product>:<path>, cannot-express:<product>, test-output:<product>, model:<model|tests|reference>/<file>#<pointer>, or reading:<file>#<heading>",
                 "type": "string",
-                "pattern": "^((writeup|cannot-express|test-output):[^:]+|source:[^:]+:.+|model:model/[^#]+#.*|reading:[^#]+#.+)$"
+                "pattern": "^((writeup|cannot-express|test-output):[^:]+|source:[^:]+:.+|model:(model|tests|reference)/[^#]+#.*|reading:[^#]+#.+)$"
               },
               "quote": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Copied exactly from the file `from` names."
+                "description": "Copied exactly from what `from` names."
+              }
+            }
+          },
+          "contains": {
+            "description": "A reading is never a finding's only evidence.",
+            "properties": {
+              "from": {
+                "not": {
+                  "pattern": "^reading:"
+                }
               }
             }
           }
@@ -144,6 +154,32 @@
             "properties": {
               "writeups": {
                 "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "bad",
+                  "excess"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "contains": {
+                  "description": "bad and excess quote the model item.",
+                  "properties": {
+                    "from": {
+                      "pattern": "^model:"
+                    }
+                  }
+                }
               }
             }
           }
