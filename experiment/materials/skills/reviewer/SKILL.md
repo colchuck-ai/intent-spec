@@ -64,7 +64,7 @@ Every finding needs at least one quote in `evidence`, with where it's from:
 
 What the quotes must show depends on the kind:
 
-- **`gap` and `friction`**: what a write-up needed, quoted from the write-up, a source it cites, or its author's list. A source shows a need only where it's about what the product is meant to be: its jobs, structure, data, threats, controls, promises, processes or decisions. An item on an author's list shows a need only where it names something the product's sources hold that the model had no place for. "I ran out of `make test` runs" isn't one.
+- **`gap` and `friction`**: what a write-up needed, quoted from the write-up, a source it cites, or its author's list. A source shows a need only where it's about what the product is meant to be: its purpose, audience, scope and priorities, its jobs, structure, data, threats, controls, promises, processes or decisions. An item on an author's list shows a need only where it names something the product's sources hold that the model had no place for. "I ran out of `make test` runs" isn't one.
 - **`bad`**: the model item, quoted, and one of:
   - the anchor item it contradicts, in `items`, with the write-up content that uses the construct or is bent by it;
   - what a write-up's sources show, quoted, which the model contradicts (`items` may be empty);
