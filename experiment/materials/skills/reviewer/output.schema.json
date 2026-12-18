@@ -71,7 +71,7 @@
           ]
         },
         "writeups": {
-          "description": "Product ids, exactly as the bundle names them, of the write-ups the evidence comes from. Empty for kind excess, at least one otherwise.",
+          "description": "Product ids, exactly as the bundle names them, of the write-ups the evidence comes from. Empty for kind excess; at least one for gap and friction; for bad, at least one except for an INV-2 break no write-up uses.",
           "type": "array",
           "items": {
             "type": "string",
@@ -151,9 +151,21 @@
             }
           },
           "else": {
-            "properties": {
-              "writeups": {
-                "minItems": 1
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "gap",
+                    "friction"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "writeups": {
+                  "minItems": 1
+                }
               }
             }
           }

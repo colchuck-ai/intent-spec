@@ -68,7 +68,7 @@ What the quotes must show depends on the kind:
 - **`bad`**: the model item, quoted, and one of:
   - the anchor item it contradicts, in `items`, with the write-up content that uses the construct or is bent by it;
   - what a write-up's sources show, quoted, which the model contradicts (`items` may be empty);
-  - the invariant it breaks, such as runtime data stored in the model (INV-1) or one concept defined twice (INV-12: each concept exists once), with the write-ups that use the construct. The proposal names the invariant. If no write-up uses it, file it as `excess` instead, naming the invariant in the proposal;
+  - the invariant it breaks, such as runtime data stored in the model (INV-1) or one concept defined twice (INV-12: each concept exists once), with the write-ups that use the construct. The proposal names the invariant. If no write-up uses it, file it as `excess` instead, naming the invariant in the proposal. The exception is INV-2 (*two layers of checks*): a rule or invalid case missing a part INV-2 requires stays `bad` even with no write-up, `writeups` empty, and the proposal asks for the missing part, since an `excess` would have the check removed;
   - something a reading's **Scope** deliberately leaves out, which the model requires, quoted as `reading:`, with the write-ups bent by it. `items` may be empty.
 
   A rule the model doesn't enforce is a `gap`, not `bad`.
