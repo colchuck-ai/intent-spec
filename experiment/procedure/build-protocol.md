@@ -192,11 +192,11 @@ A neighbour is the current state with up to n of its findings fixed.
 
 **Pick.** The script draws up to n findings from F(s) without replacement, each with probability proportional to its weight, using the run's random seed and the step's number (every step is numbered, failed or measured, as in `step-NNN/`). A Blocker is ten times as likely to be picked as a Minor, but no finding is certain to be picked. If F(s) holds fewer than n findings, it picks them all. If F(s) is empty, the run ends ([Stopping](#stopping)).
 
-**Fix.** The fixer (an agent, in a scratch copy) gets the model, the picked findings with their evidence, the write-ups they cite, and the anchor readings of the personas that filed them. It changes the model so the findings are resolved, and runs `make test`. The script then applies the fixer's diff to a clean copy of the state and runs `make test` on it itself, so a fixer can't report a pass by editing the build files. A change to a rule changes its catalog statement, its conformance cases and its checker function together.
+**Fix.** The fixer (an agent, in a scratch copy) gets the model, the picked findings with their evidence, the write-ups they cite, the anchor readings of the personas that filed them, and each filing persona's **As checker** checks from its skill. It changes the model so the findings are resolved, and runs `make test`. The script then applies the fixer's diff to a clean copy of the state and runs `make test` on it itself, so a fixer can't report a pass by editing the build files. A change to a rule changes its catalog statement, its conformance cases and its checker function together.
 
 **Check.** For each persona that filed a picked finding, a checker call runs as that persona. It gets the diff, the script's `make test` output, its own findings and the step's other picked findings, and says for each of its own whether the change fixed it, with a reason. It sees the others only to tell a change another finding asked for from one nobody asked for. Only the filing persona can accept a fix to its own finding.
 
-**Loop.** If any picked finding isn't accepted, the fixer gets the personas' reasons and tries again in the same scratch copy. After A attempts without every picked finding accepted, the step fails: the neighbour is discarded, the failure is recorded with a notice of which findings resisted, and the step doesn't count: T doesn't move and nothing counts toward freezing. The next step draws again from the same F(s).
+**Loop.** If any picked finding isn't accepted, the fixer gets its cumulative diff, the personas' verdicts and reasons and the script's `make test` output, and tries again in the same scratch copy, which the script first rebuilds from a clean copy of the state and that diff (the fixer skill). After A attempts without every picked finding accepted, the step fails: the neighbour is discarded, the failure is recorded with a notice of which findings resisted, and the step doesn't count: T doesn't move and nothing counts toward freezing. The next step draws again from the same F(s).
 
 **Re-measure.** After X failed steps in a row, the current findings may simply be ones no fixer can satisfy. The script drops them and measures the current state again, on a fresh draw of products, and the new measurement's E and findings replace the old ones. The current state itself doesn't change. A re-measurement doesn't move T, doesn't count toward freezing, and doesn't change the lowest E kept so far. The failure count starts again from zero after it. If the findings of R re-measurements in a row each lead to X more failed steps, the run is stuck and ends ([Stopping](#stopping)). Any measured step resets the failure and re-measurement counts.
 
@@ -352,7 +352,7 @@ experiment/results/runs/<id>/
     findings/<finding-id>.json     the panel's findings
   step-NNN/                        one per step, failed or measured
     pick.json                      T, n and the findings picked
-    attempt-<a>/                   the fixer's diff from the current state, cumulative over attempts, and each checker's verdicts
+    attempt-<a>/                   the fixer's diff from the current state, cumulative over attempts, the script's `make test` output, and each checker's verdicts
     candidate.patch                the neighbour's change from the current state
   calls/<call-id>/                 each agent call's transcript and output, the chronicler's included
 ```
@@ -379,7 +379,7 @@ experiment/results/runs/<id>/
 
 A model API error is retried with bounded backoff, and each agent call has a timeout and a token cap ([Parameters](#parameters)). An agent call whose output doesn't validate, or that runs past its timeout or its token cap, is retried once with the same bundle. If it fails again:
 
-- **Fixer or checker:** the attempt fails, and the step goes on to its next attempt, or fails if it has none left.
+- **Fixer or checker:** the attempt fails, and the step goes on to its next attempt, or fails if it has none left. A fixer that returns `broken` (its bundle has no findings or no scratch copy) is an infrastructure failure instead, and halts the run.
 - **Chronicler:** the script logs it and goes on.
 - **Author or reviewer:** the script halts the run. A measurement with a missing write-up or a missing persona isn't comparable with the others.
 
@@ -387,7 +387,7 @@ An infrastructure failure (exhausted API retries, a sandbox error) says nothing 
 
 ### Invariant and protocol changes
 
-Nothing in a run needs a human decision, so no one writes into a run while it's going. A change to an invariant or to this protocol (skills, config, call schemas, anchor readings, `inputs.json`, `anneal`'s code, this file) is never a fix, because it would change the rules later measurements are judged by. Personas list findings that ask for one instead of filing them, and a fixer escalates a fix that turns out to need one. Each is recorded as a `for-owner` event, which `anneal status` lists for the owner, who decides on `main`, outside any run. A change bumps the protocol version and takes effect in a new run.
+Nothing in a run needs a human decision, so no one writes into a run while it's going. A change to an invariant or to this protocol (skills, config, call schemas, anchor readings, `inputs.json`, `anneal`'s code, the build files, this file) is never a fix, because it would change the rules later measurements are judged by. Personas list findings that ask for one instead of filing them, and a fixer escalates a fix that turns out to need one. Each is recorded as a `for-owner` event, which `anneal status` lists for the owner, who decides on `main`, outside any run. A change bumps the protocol version and takes effect in a new run.
 
 ### Multiple runs
 
