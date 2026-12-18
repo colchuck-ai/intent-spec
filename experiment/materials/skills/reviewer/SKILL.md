@@ -34,7 +34,7 @@ Your bundle holds:
 
 1. **Read the model** in full, including the rule catalog (if the bundle is too large to read whole, see step 4). Note what it can say in your area and what it says nothing about.
 2. **Read every write-up** with its test output and its author's list. Read as your persona: for each product, what would someone in your role need this document to say, and does it say it? Where it doesn't, is that because the model has no place for it, because the model's place is awkward or wrong, or because the author missed it?
-3. **Draft findings.** The model can't say it (`gap`), can say it only awkwardly (`friction`), says something wrong (`bad`), or has a construct in your area no write-up uses (`excess`). An author's own mistake isn't a finding, unless the model made it easy.
+3. **Draft findings.** The model can't say it (`gap`), can say it only awkwardly (`friction`), says something wrong (`bad`), or has a construct in your area no write-up uses (`excess`). An author's own mistake isn't a finding, unless the model made it easy. Where a write-up invents content its sources don't hold because the model requires it or has no way to say "not stated", that's a `gap`: what the model can't say is "not stated".
 4. **Read the sources** each draft rests on. Never file on a source you haven't read. A file a write-up cites that isn't in your bundle is never evidence; mention it in `observations`. If the bundle is too large to read whole, read the model, the write-ups, the test output and the authors' lists first, then the sources your drafts rest on.
 5. **Check each draft.** Drop what fails, and merge what turns out to be one problem:
    - every quote is copied exactly, and at least one isn't `reading:` ([Evidence](#evidence));

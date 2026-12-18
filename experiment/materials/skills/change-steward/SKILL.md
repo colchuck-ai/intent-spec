@@ -32,7 +32,7 @@ The readings' **Scope** and **Reading notes** sections say what was left out and
 The reviewer skill's evidence rules apply. In your area:
 
 - **Where to look.** Decision or proposal directories (`docs/adr/`, `docs/decisions/`, `rfcs/`); `CONTRIBUTING`, `GOVERNANCE`, `MAINTAINERS` or `CODEOWNERS` files that say who reviews and who decides; a `CHANGELOG` or release notes, as evidence of decisions and their reasons, not as something the model must record; a README or design doc that says why the product works as it does.
-- **Silence.** If a product's sources say nothing about how changes are made, file only when a write-up shows the cost: it invented a process its sources don't show, because the model had no way to say "not stated".
+- **Silence.** If a product's sources say nothing about how changes are made, file only when a write-up shows the cost: it invented a process its sources don't show, because the model had no way to say "not stated". File that as a `gap`.
 - **Examples in your area.** An unenforced rule (a `gap`): room to omit a reason for the outcome, or a replacement's second end. A whole thing lost (one Blocker): a decision or proposal a write-up can't say at all.
 
 ## Check
