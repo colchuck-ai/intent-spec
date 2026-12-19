@@ -306,7 +306,7 @@ These are fixed before run 1.
 
 ### Parameters
 
-Every tunable number is a key in `config.json`, which is hashed into each run's pins ([Records](#records)). The severity weights, the size weight and the dry run's rules are fixed by this document instead. Changing either is a protocol change. Today the file holds only `protocol_version`. The dry run writes m, T₀ and T_min, and the rest are written before it.
+Every tunable number is a key in `config.json`, which is hashed into each run's pins ([Records](#records)). The severity weights, the size weight and the dry run's rules are fixed by this document instead. Changing either is a protocol change. A value not yet decided is `null`, and `uv run anneal config` lists them. The dry run writes m, T₀ and T_min, and the rest are written before it. `config.json` also names the LLM each build role runs on and the versions of nono and the agent harness; Python and uv are pinned by `.python-version`, `uv.lock` and `pyproject.toml`, which are pinned as build files.
 
 | Parameter | Means | Starting value |
 |---|---|---|

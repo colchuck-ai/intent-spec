@@ -36,7 +36,7 @@ So the hypothesis also predicts where the gain is largest: **the model's advanta
 | LLMs for the build's agents, the preparers, the task agent and the judge | pinned in `materials/config.json` | to choose |
 | `anneal`: the program that runs the build and the experiment's calls | `procedure/anneal/` | to write |
 | nono, the sandbox every agent runs in | pinned in `materials/config.json` | to pin |
-| Parameters: every tunable number | `materials/config.json` | holds only the protocol version |
+| Parameters: every tunable number | `materials/config.json` | starting values written; the rest `null` until decided |
 
 ## Procedure
 
