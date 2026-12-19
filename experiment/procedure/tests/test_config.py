@@ -14,7 +14,7 @@ def committed():
 
 
 def test_committed_config_is_valid():
-    assert config.load(ROOT)["protocol_version"] == "3.0.0"
+    assert config.load(ROOT)["protocol_version"] == "3.1.0"
 
 
 def test_starting_values_match_the_protocol():

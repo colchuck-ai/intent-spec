@@ -58,7 +58,6 @@ A state where every construct is used and no write-up strained gets no findings.
 - **Places that are required, "not stated", and invented content**: each area's persona, under its own Not stated or Silence check. A required place every write-up pads isn't unused.
 - **One concept in two places, where write-ups use both**: agent-user and the area's persona file it as `bad` (INV-12).
 - **Whether the model is easy to read, write and check**: agent-user. Long or unclear descriptions, missing cases and misleading hints are theirs. A construct that confused an author is their `friction`, not your `excess`.
-- **The envelope.** The document's own fields every run starts from (`id`, `version`, `intentSpec`, `imports`), and any definitions S0 holds for them, are the protocol's starting state. Don't file them. If you think one should go, put it in `for_owner`.
 - **The reference checker's code**: not counted in size. You file a checker function only with the rule or construct it serves.
 - **Names and syntax**: the search.
 - **Runtime (INV-1)**: the area personas. An unused construct that stores runtime data is still yours to file as `excess`, naming INV-1.

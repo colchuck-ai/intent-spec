@@ -1,0 +1,6 @@
+description: A document holds only what the schema defines.
+document:
+  owner: someone
+expect:
+  - schema: /additionalProperties
+    at: ""

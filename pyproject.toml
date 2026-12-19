@@ -3,7 +3,7 @@ name = "anneal"
 version = "0.1.0"
 description = "Runs the intent-spec build by simulated annealing (experiment/procedure/build-protocol.md)"
 requires-python = "==3.14.*"
-dependencies = ["jsonschema>=4.23"]
+dependencies = ["jsonschema>=4.23", "pyyaml>=6.0"]
 
 [project.scripts]
 anneal = "anneal.cli:main"

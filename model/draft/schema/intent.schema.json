@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intent document",
+  "description": "One document of product intent: what a product is meant to be, never what is observed at runtime.",
+  "type": "object",
+  "additionalProperties": false
+}

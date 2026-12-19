@@ -12,7 +12,7 @@ TOOLS = {"python": "3.14.4", "uv": "0.13.6"}
 def repo(tmp_path):
     """A minimal tree with a file under every pin."""
     for rel in [
-        "model/schema/draft/intent.schema.json",
+        "model/draft/schema/intent.schema.json",
         "tests/draft/valid/.keep",
         "reference/check.py",
         "Makefile",
@@ -70,7 +70,7 @@ def test_config_change_is_refused(repo):
 @pytest.mark.parametrize(
     "rel, pin",
     [
-        ("model/schema/draft/intent.schema.json", "s0"),
+        ("model/draft/schema/intent.schema.json", "s0"),
         ("Makefile", "build_files"),
         ("experiment/materials/products/inputs.json", "inputs"),
         ("experiment/materials/skills/author/SKILL.md", "skills"),
@@ -114,5 +114,5 @@ def test_tool_version_change_is_refused(repo):
 
 def test_a_file_moved_between_pinned_paths_changes_the_hash(repo):
     before = pins.tree_hash(repo, ("model", "tests"))
-    (repo / "model/schema/draft/intent.schema.json").rename(repo / "tests/draft/intent.schema.json")
+    (repo / "model/draft/schema/intent.schema.json").rename(repo / "tests/draft/intent.schema.json")
     assert pins.tree_hash(repo, ("model", "tests")) != before

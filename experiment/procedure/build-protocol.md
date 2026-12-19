@@ -1,8 +1,8 @@
 # Build protocol
 
-- **Protocol version:** 3.0.0 (recorded as `protocol_version` in `experiment/materials/config.json`)
+- **Protocol version:** 3.1.0 (recorded as `protocol_version` in `experiment/materials/config.json`)
 - **Status:** draft, awaiting human approval
-- **Decisions:** [ADR-001](../../docs/decisions/001-fresh-start-from-anchors.md), [ADR-002](../../docs/decisions/002-run-state-in-git.md), [ADR-003](../../docs/decisions/003-runs-outside-git-inputs-pinned.md), [ADR-008](../../docs/decisions/008-plain-threshold-annealing.md), and the parts of [ADR-005](../../docs/decisions/005-change-and-decision-anchors.md) and [ADR-007](../../docs/decisions/007-findings-last-one-round.md) that ADR-008 keeps
+- **Decisions:** [ADR-001](../../docs/decisions/001-fresh-start-from-anchors.md), [ADR-002](../../docs/decisions/002-run-state-in-git.md), [ADR-003](../../docs/decisions/003-runs-outside-git-inputs-pinned.md), [ADR-008](../../docs/decisions/008-plain-threshold-annealing.md), [ADR-011](../../docs/decisions/011-empty-s0.md), and the parts of [ADR-005](../../docs/decisions/005-change-and-decision-anchors.md) and [ADR-007](../../docs/decisions/007-findings-last-one-round.md) that ADR-008 keeps
 - **Scope:** step 1 of the [experiment's](../experiment.md#procedure) procedure: how `anneal`, the program that runs the search, builds the model. A change to this document takes effect only in a new run (see [Invariant and protocol changes](#invariant-and-protocol-changes)).
 
 ## Purpose
@@ -15,7 +15,7 @@ Product intent is what a product is meant to be, never what's observed at runtim
 
 - **Model**: what the search builds, with the four parts above, all run with `make test`. On its own, "model" always means this. The established frameworks are "anchors", and the language models agents run on are "LLMs".
 - **State**: the model at one point in the run. The loop's `s`.
-- **S0**: the state every run starts from: the document envelope and an empty rule catalog ([Starting state](#starting-state)).
+- **S0**: the state every run starts from: an empty schema and an empty rule catalog ([Starting state](#starting-state)).
 - **Anchor**: an established, published framework from one discipline, read into numbered items in [`experiment/materials/anchors/`](../materials/anchors/README.md) ([Anchors](#anchors)).
 - **Persona**: a reviewer's discipline role, written as a skill under `experiment/materials/skills/`, that carries the anchors it speaks for, if any. The **panel** is the fixed set of personas that reviews every measurement ([Panel](#panel)).
 - **Write-up**: one product's intent document, written in the model's format by an author agent.
@@ -71,7 +71,7 @@ Each name has one section that says what it means here:
 
 | In the loop | Here | Section |
 |---|---|---|
-| `s`, `S0` | the model, and the envelope every run starts from | [Starting state](#starting-state) |
+| `s`, `S0` | the model, and the empty model every run starts from | [Starting state](#starting-state) |
 | `measure(s)` | random products, one author each, then the panel's findings | [Measure](#measure) |
 | `E(s)`, `F(s)` | the state's energy, and the findings it came from | [Energy](#energy) |
 | `temperature(j)`, `picks(T)` | T falls by a fixed factor each measured step, and the run ends when it reaches T_min; the number of findings a step fixes falls with it | [Schedule](#schedule) |
@@ -120,7 +120,7 @@ Each anchor is pinned to a version and read into numbered items in [`experiment/
 
 ## Starting state
 
-S0 is the model every run starts from. It's kept on `main` in `model/`, `tests/` and `reference/`, and it holds the document envelope (`id`, `version`, `intentSpec`, `imports`) and an empty rule catalog. `make test` passes on it. Everything else is added by fixes that findings ask for. Nothing is seeded: what the model should contain is carried by the personas, not by S0.
+S0 is the model every run starts from. It's kept on `main` in `model/`, `tests/` and `reference/`, and it holds a schema that defines nothing, so the only valid document is empty, and an empty rule catalog. `make test` passes on it. The reference checker resolves a document before its rules run; until a fix defines resolution, it returns the document unchanged. Everything else is added by fixes that findings ask for. Nothing is seeded: what the model should contain is carried by the personas, not by S0.
 
 Each run copies S0 into its working model, `work/`. The state is the model alone. Write-ups belong to the measurement that made them and are never carried into the next one.
 
