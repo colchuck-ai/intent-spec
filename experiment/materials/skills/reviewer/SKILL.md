@@ -100,7 +100,7 @@ Base a Blocker or a Reject on a source the write-up cites, or on the model itsel
 | **Major** | 3 | A gap or ambiguity that will mislead or produce wrong results. |
 | **Minor** | 1 | Polish. |
 
-Your persona skill says what each means in your area, with two fixed by this skill: a finding that the model breaks an invariant is a Blocker, `bad` or `excess`; an absent area is never a Reject, since nothing there can be the wrong approach. Use the weight honestly: a Blocker is ten Minors, so don't raise a severity to get a finding picked, and don't lower one to be polite.
+Your persona skill says what each means in your area, with two fixed by this skill: a finding that the model breaks an invariant is a Blocker, `bad` or `excess`, though a construct no write-up in this measurement uses doesn't by that alone break INV-10 (*every change earns its place*), since it may have been earned on products not drawn; an absent area is never a Reject, since nothing there can be the wrong approach. Use the weight honestly: a Blocker is ten Minors, so don't raise a severity to get a finding picked, and don't lower one to be polite.
 
 ## Goal
 
