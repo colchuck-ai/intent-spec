@@ -34,7 +34,7 @@ Six understanding and six building tasks, with three of each kind cross-discipli
 | reliability | OpenSLO |
 | continuity | NIST SP 800-34 |
 | accountability | RACI |
-| change | PEP 1 |
+| change | PEP 1, KEP |
 | decisions | MADR |
 
 A task is **cross-discipline** when its key can't be written without joining two or more disciplines, not just when it mentions them.

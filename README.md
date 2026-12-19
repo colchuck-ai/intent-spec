@@ -14,7 +14,7 @@ Product intent is what a product is meant to be, never what's observed at runtim
 
 All four run with `make test`. None of them exist yet: the model is built from an empty start by the procedure below.
 
-**Anchors.** The model draws on thirteen established frameworks, each pinned to a version: Ulwick's Outcome-Driven Innovation (product); C4 and DFD3 (engineering); STRIDE and NIST SP 800-30 (security and risk); LINDDUN (privacy); ComplianceForge HCGF and NIST OSCAL (GRC); OpenSLO and NIST SP 800-34 (operations and continuity); RACI (accountability); PEP 1 and MADR (change and decisions). Their readings are in [`experiment/materials/anchors/`](experiment/materials/anchors/README.md).
+**Anchors.** The model draws on fourteen established frameworks, each pinned to a version: Ulwick's Outcome-Driven Innovation (product); C4 and DFD3 (engineering); STRIDE and NIST SP 800-30 (security and risk); LINDDUN (privacy); ComplianceForge HCGF and NIST OSCAL (GRC); OpenSLO and NIST SP 800-34 (operations and continuity); RACI (accountability); PEP 1, the Kubernetes Enhancement Proposal process and MADR (change and decisions). Their readings are in [`experiment/materials/anchors/`](experiment/materials/anchors/README.md).
 
 ### Goals
 

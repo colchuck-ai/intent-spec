@@ -111,6 +111,7 @@ An anchor is an established, published model from one discipline: a framework pr
 | Operations | NIST SP 800-34 Rev. 1 | How does it keep running, or recover, after a disruption? |
 | Accountability | RACI | Who is responsible and accountable for each piece of intent? |
 | Change | PEP 1, *PEP Purpose and Guidelines* | How is a change to the product's intent proposed, reviewed, decided and taken in? |
+| Change | The Kubernetes Enhancement Proposal process (KEP-0000 and its template) | Is a change ready to implement, what does it touch, and how does it relate to other changes in flight? |
 | Decisions | MADR 4.0.0 | Which decisions shaped the product, what was weighed, and why was this chosen? |
 
 Each anchor is pinned to a version and read into numbered items in [`experiment/materials/anchors/`](../materials/anchors/README.md): elements (`<PREFIX>-E<n>`), relationships (`<PREFIX>-R<n>`) and constraints (`<PREFIX>-C<n>`).
@@ -154,7 +155,7 @@ The panel is fixed: the same fourteen personas review every measurement, so ever
 - compliance
 - legal
 - operations
-- change-steward (PEP 1 and MADR)
+- change-steward (PEP 1, KEP and MADR)
 - agent-user
 - simplicity-advocate
 

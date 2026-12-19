@@ -1,7 +1,7 @@
 # Does one unified model of product intent help agents work on a product they haven't seen?
 
 - **Status:** designing. Nothing has run yet.
-- **Decisions:** [ADR-009](../docs/decisions/009-experiment-outline.md)
+- **Decisions:** [ADR-009](../docs/decisions/009-experiment-outline.md), [ADR-010](../docs/decisions/010-kep-for-change-readiness.md)
 
 This repository's goal is the [model](../README.md): one data model of product intent across product management, engineering, security, privacy, governance, risk and compliance, and operations. This experiment is here to show whether the model is worth using.
 
@@ -16,9 +16,9 @@ Whether a unified model can be built isn't part of the question. The [build](pro
 An agent given a product's intent in the unified model understands the product and builds from it better than an agent given:
 
 1. **no model**: the product's sources alone, and
-2. **the established frameworks used separately**: the sources, plus one write-up of the product in each of the thirteen [anchors](materials/anchors/README.md), and the anchor readings.
+2. **the established frameworks used separately**: the sources, plus one write-up of the product in each of the fourteen [anchors](materials/anchors/README.md), and the anchor readings.
 
-**Why.** No single framework covers a whole product. The frameworks were written separately, so they overlap and use different words for the same things. With the sources alone, an agent has to find the intent itself: owners, threats, recovery objectives and controls are spread across code and docs, or never written down. With the frameworks used separately, the intent is written down, but in thirteen documents that don't refer to each other. A question that crosses disciplines, such as who must approve a change that weakens a control mitigating a threat on a data flow, means joining them by hand, through terms that don't match. The unified model states each concept once and links across disciplines directly ([INV-12](../docs/invariants.md)), so the join is already made.
+**Why.** No single framework covers a whole product. The frameworks were written separately, so they overlap and use different words for the same things. With the sources alone, an agent has to find the intent itself: owners, threats, recovery objectives and controls are spread across code and docs, or never written down. With the frameworks used separately, the intent is written down, but in fourteen documents that don't refer to each other. A question that crosses disciplines, such as who must approve a change that weakens a control mitigating a threat on a data flow, means joining them by hand, through terms that don't match. The unified model states each concept once and links across disciplines directly ([INV-12](../docs/invariants.md)), so the join is already made.
 
 So the hypothesis also predicts where the gain is largest: **the model's advantage over the frameworks used separately is larger on cross-discipline tasks than on single-discipline ones.** If the model wins only on single-discipline tasks, the gain isn't coming from unification.
 
@@ -26,10 +26,10 @@ So the hypothesis also predicts where the gain is largest: **the model's advanta
 
 | Material | Where | State |
 |---|---|---|
-| Anchor readings: the thirteen frameworks, pinned and read into numbered items | [`materials/anchors/`](materials/anchors/README.md) | 11 of 13 written; PEP 1 and MADR to write |
+| Anchor readings: the fourteen frameworks, pinned and read into numbered items | [`materials/anchors/`](materials/anchors/README.md) | written |
 | Product snapshot: awesome-selfhosted-data at a pinned commit | `materials/products/products-2026-10-08.json` | in place |
 | Pinned inputs: the build's pool, the test set and the selection set, each product at a commit | `materials/products/inputs.json` | written by `anneal prepare` in step 0 |
-| Build skills: the panel's personas and the author, fixer, checker and chronicler roles | `materials/skills/` | to write |
+| Build skills: the panel's personas and the author, reviewer, fixer, checker and chronicler roles | `materials/skills/` | written |
 | Experiment skills: the Summary and anchor preparers, the task agent and the judge | `materials/skills/` | to write |
 | Task suite: twelve understanding and building tasks, tagged by discipline | [`materials/tasks/`](materials/tasks/README.md) | approved |
 | Answer keys, written from sources alone | `materials/answer-keys/` | to write in step 0 |
@@ -49,7 +49,7 @@ So the hypothesis also predicts where the gain is largest: **the model's advanta
    6. Calibrate the personas ([Calibrating the personas](procedure/build-protocol.md#calibrating-the-personas)).
    7. Do the build's dry run, which sets the last build parameters ([Dry run](procedure/build-protocol.md#dry-run)).
 1. **Build K models** by simulated annealing, following the [build protocol](procedure/build-protocol.md). Each run's output is one model.
-2. **Prepare the conditions** for every test-set product: a Summary, the thirteen anchor write-ups, and one model write-up per run ([Conditions](procedure/experiment-protocol.md#conditions)).
+2. **Prepare the conditions** for every test-set product: a Summary, the fourteen anchor write-ups, and one model write-up per run ([Conditions](procedure/experiment-protocol.md#conditions)).
 3. **Run the tasks** in every condition and arm, several trials each ([Trials](procedure/experiment-protocol.md#trials)).
 4. **Score** the outputs against the answer keys, with the condition hidden from the judge ([Scoring](procedure/experiment-protocol.md#scoring)).
 5. **Analyze** the scores by the plan fixed in step 0.
@@ -72,7 +72,7 @@ Not yet written. Once the results are in, it states, for each comparison, whethe
 The build's own terms (state, finding, energy, step and the rest) are defined in the [build protocol](procedure/build-protocol.md#words-this-document-uses).
 
 - **Model**: what the build makes and the experiment tests: a JSON Schema, a rule catalog, a conformance suite and a reference checker.
-- **Anchor**: one of the thirteen established frameworks the model draws on, pinned and read into numbered items.
+- **Anchor**: one of the fourteen established frameworks the model draws on, pinned and read into numbered items.
 - **Test set**, **selection set**: products reserved before any build run and never seen by it. The hypothesis is tested on the test set, and the model to ship is chosen on the selection set.
 - **Task**: a question about a product, or something to make from it. The **task agent** does it.
 - **Condition**: what the task agent gets on top of the product's sources: nothing (Sources), a Summary, the Anchors' write-ups, or the Model's.

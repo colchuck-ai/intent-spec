@@ -4,6 +4,7 @@
 - **Date:** 2026-12-17
 - **Tracking:** `is-7zz.22`
 - **Supersedes:** [ADR-004](004-seed-change-requests-and-decision-records.md), except its first consequence (the anchor readings are inputs beside S0, not part of it), which stands
+- **Amended by:** [ADR-010](010-kep-for-change-readiness.md) (point 2: a fourteenth anchor, the KEP process, read by change-steward; and its rejection of KEPs)
 - **Amends:** [ADR-001](001-fresh-start-from-anchors.md) point 1 (S0 has nothing in it but the envelope again) and point 2 (thirteen anchors, not eleven)
 
 ## Context

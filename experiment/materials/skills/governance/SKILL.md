@@ -58,7 +58,7 @@ Use the write-ups as your test cases.
 - **How controls and components are written down for machines**: OSCAL's catalogs, profiles, parameters, component definitions and SSP model are compliance's. You check the hierarchy and the responsibilities, including RACI's OSCAL items (role, party, responsible party and role, action), which compliance checks too from its own reading, except action.
 - **Which laws, licences and terms bind the product and what they require**: legal. You check that an influencer can be stated with its kind and traced to what it drives.
 - **What reliability the product promises, and how it recovers** (OpenSLO, SP 800-34): operations. You check that an HCGF metric can be defined and mapped to a control.
-- **How a change is proposed, reviewed and decided, and the record of the decision** (PEP 1, MADR): change-steward. You check that the roles a change must reach can be found; change-steward checks the proposal and the decision, including that a decision can name its own decision-makers, consulted and informed.
+- **How a change is proposed, reviewed and decided, and the record of the decision** (PEP 1, KEP, MADR): change-steward. You check that the roles a change must reach can be found; change-steward checks the proposal and the decision, including that a decision can name its own decision-makers, consulted and informed.
 - **Jobs and desired outcomes** (ODI): jobs-to-be-done. An internal influencer may name a goal; you check it can drive a policy.
 - **Bloat across the whole model**: simplicity-advocate. You file `excess` only against governance and responsibility constructs.
 - **Whether an agent can read the model**: agent-user.

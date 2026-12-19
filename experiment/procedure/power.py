@@ -137,7 +137,7 @@ def estimate(path):
 
 def calls(n_products, tasks, trials, k=K):
     task_calls = n_products * tasks * trials * (3 + k)
-    prep_calls = n_products * (1 + 13 + k)
+    prep_calls = n_products * (1 + 14 + k)
     return task_calls, prep_calls
 
 
