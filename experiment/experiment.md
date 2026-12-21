@@ -29,7 +29,7 @@ So the hypothesis also predicts where the gain is largest: **the model's advanta
 | Anchor readings: the fourteen frameworks, pinned and read into numbered items | [`materials/anchors/`](materials/anchors/README.md) | written |
 | Product snapshot: awesome-selfhosted-data at a pinned commit | `materials/products/products-2026-10-08.json` | in place |
 | Pinned inputs: the build's pool, the test set and the selection set, each product at a commit | `materials/products/inputs.json` | written by `anneal prepare` in step 0 |
-| Build skills: the panel's personas and the author, reviewer, fixer, checker and chronicler roles | `materials/skills/` | written |
+| Build skills: the panel's personas and the author, reviewer, architect, fixer, checker and chronicler roles | `materials/skills/` | written |
 | Experiment skills: the Summary and anchor preparers, the task agent and the judge | `materials/skills/` | to write |
 | Task suite: twelve understanding and building tasks, tagged by discipline | [`materials/tasks/`](materials/tasks/README.md) | approved |
 | Answer keys, written from sources alone | `materials/answer-keys/` | to write in step 0 |
