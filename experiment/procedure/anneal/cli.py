@@ -75,11 +75,13 @@ def describe(action: replay.Action) -> str:
             extra = f", {d['candidate']}" if "candidate" in d else (f", step {d['step']}" if "step" in d else "")
             return f"measure {d['measurement']} ({d['purpose']}{extra})"
         case "step":
-            return f"step {d['step']} (j {d['j']}, T {d['T']:.3g}, pick {d['n']})"
+            return f"step {d['step']} (j {d['j']}, T {d['T']:.3g})"
+        case "plan":
+            return f"plan step {d['step']}"
         case "attempt":
             return f"attempt step {d['step']}, attempt {d['attempt']}"
         case "fail-step":
-            return f"fail step {d['step']} (resisted: {' '.join(d['resisted'])})"
+            return f"fail step {d['step']} ({d['reason']}; resisted: {' '.join(d['resisted'])})"
         case "judge":
             return f"judge step {d['step']}"
         case "end":

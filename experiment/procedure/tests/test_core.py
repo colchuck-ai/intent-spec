@@ -4,7 +4,7 @@ import pytest
 
 from anneal import core
 
-CFG = {"schedule": {"T0": 10, "T_min": 1, "alpha": 0.977, "n0": 5}}
+CFG = {"schedule": {"T0": 10, "T_min": 1, "alpha": 0.977}}
 
 
 # --- rng -------------------------------------------------------------------
@@ -16,7 +16,7 @@ def test_rng_replays_for_the_same_seed_purpose_and_number():
     assert [a.random() for _ in range(5)] == [b.random() for _ in range(5)]
 
 
-@pytest.mark.parametrize("other", [("t", "draw", 3), ("s", "pick", 3), ("s", "draw", 4)])
+@pytest.mark.parametrize("other", [("t", "draw", 3), ("s", "reserved", 3), ("s", "draw", 4)])
 def test_rng_streams_differ_by_seed_purpose_and_number(other):
     assert core.rng("s", "draw", 3).random() != core.rng(*other).random()
 
@@ -99,7 +99,7 @@ def test_draw_refuses_when_the_pool_cannot_fill_the_sample():
         core.draw_products([product("a1", ["A"]), product("a2", ["A"])], 2, core.rng("s", "draw", 1))
 
 
-# --- pick ----------------------------------------------------------------------
+# --- energy ----------------------------------------------------------------------
 
 def finding(id, severity):
     return {"id": id, "severity": severity}
@@ -109,48 +109,6 @@ FINDINGS = [finding("f1", "Minor"), finding("f2", "Blocker"), finding("f3", "Maj
             finding("f4", "Reject"), finding("f5", "Minor")]
 
 
-def test_pick_takes_n_distinct_findings():
-    picked = core.pick(FINDINGS, 3, core.rng("s", "pick", 1))
-    assert len(picked) == 3
-    assert len(set(picked)) == 3
-    assert set(picked) <= {f["id"] for f in FINDINGS}
-
-
-def test_pick_takes_every_finding_when_there_are_fewer_than_n():
-    assert sorted(core.pick(FINDINGS[:2], 5, core.rng("s", "pick", 1))) == ["f1", "f2"]
-
-
-def test_pick_of_nothing_is_nothing():
-    assert core.pick([], 5, core.rng("s", "pick", 1)) == []
-
-
-def test_pick_replays_and_ignores_input_order():
-    one = core.pick(FINDINGS, 2, core.rng("s", "pick", 7))
-    two = core.pick(list(reversed(FINDINGS)), 2, core.rng("s", "pick", 7))
-    assert one == two
-
-
-def test_pick_is_weighted_by_severity():
-    # One Blocker against one Minor: the Blocker is first ten times in eleven.
-    pair = [finding("minor", "Minor"), finding("blocker", "Blocker")]
-    firsts = [core.pick(pair, 1, core.rng("s", "pick", n))[0] for n in range(2000)]
-    share = firsts.count("blocker") / len(firsts)
-    assert 0.87 < share < 0.95
-
-
-def test_pick_never_makes_a_finding_certain():
-    pair = [finding("minor", "Minor"), finding("reject", "Reject")]
-    firsts = {core.pick(pair, 1, core.rng("s", "pick", n))[0] for n in range(2000)}
-    assert firsts == {"minor", "reject"}
-
-
-def test_pick_rejects_an_unknown_severity():
-    with pytest.raises(ValueError):
-        core.pick([finding("f", "Critical")], 1, core.rng("s", "pick", 1))
-
-
-# --- energy ----------------------------------------------------------------------
-
 def test_weights_are_the_protocols():
     assert core.WEIGHTS == {"Reject": 30, "Blocker": 10, "Major": 3, "Minor": 1}
     assert core.SIZE_WEIGHT == 0.5
@@ -158,6 +116,11 @@ def test_weights_are_the_protocols():
 
 def test_severity_counts():
     assert core.severity_counts(FINDINGS) == {"Reject": 1, "Blocker": 1, "Major": 1, "Minor": 2}
+
+
+def test_severity_counts_rejects_an_unknown_severity():
+    with pytest.raises(ValueError):
+        core.severity_counts([finding("f", "Critical")])
 
 
 def test_energy_weights_findings_and_size():
@@ -227,24 +190,9 @@ def test_temperature_matches_the_protocols_worked_numbers():
     assert core.temperature(99, CFG) <= 1
 
 
-@pytest.mark.parametrize("j, n", [(0, 5), (4, 5), (5, 4), (15, 4), (16, 3), (29, 3), (30, 2), (51, 2), (52, 1), (98, 1)])
-def test_picks_falls_with_T_as_the_protocol_says(j, n):
-    assert core.picks(core.temperature(j, CFG), CFG) == n
-
-
-def test_picks_rounds_half_up():
-    cfg = {"schedule": {"T0": 10, "T_min": 1, "alpha": 0.977, "n0": 5}}
-    assert core.picks(5, cfg) == 3      # 2.5
-    assert core.picks(3, cfg) == 2      # 1.5
-
-
-def test_picks_is_at_least_one():
-    assert core.picks(0.01, CFG) == 1
-
-
 def test_schedule_refuses_unset_values():
     with pytest.raises(ValueError, match="T0"):
-        core.temperature(0, {"schedule": {"T0": None, "T_min": 1, "alpha": 0.977, "n0": 5}})
+        core.temperature(0, {"schedule": {"T0": None, "T_min": 1, "alpha": 0.977}})
 
 
 # --- keep ----------------------------------------------------------------------

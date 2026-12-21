@@ -25,8 +25,8 @@ class Step:
     number: int
     j: int
     T: float
-    picked: list[str]
-    attempts: list[bool] = field(default_factory=list)  # per attempt: every pick accepted
+    took_on: list[str] | None = None  # None until the brief is planned; a revision may drop findings
+    attempts: list[bool] = field(default_factory=list)  # per attempt: the architect and every checker accepted
     last_verdicts: dict[str, bool] = field(default_factory=dict)
     neighbour: str | None = None
     neighbour_E: float | None = None
@@ -57,7 +57,7 @@ class RunState:
 
 @dataclass
 class Action:
-    kind: str  # measure, step, attempt, fail-step, judge, end, choose-output, done
+    kind: str  # measure, step, plan, attempt, fail-step, judge, end, choose-output, done
     detail: dict = field(default_factory=dict)
 
 
@@ -122,11 +122,7 @@ def _step_started(rs: RunState, d: dict) -> None:
     _require(rs.step is None, f"step {d['step']} started inside step {rs.step and rs.step.number}")
     _require(d["step"] == rs.next_step, f"step {d['step']} is out of order (expected {rs.next_step})")
     _require(d["j"] == rs.j, f"step {d['step']} has j {d['j']}, but {rs.j} steps were measured")
-    have = {f["id"] for f in rs.findings}
-    for fid in d["picked"]:
-        _require(fid in have, f"step {d['step']} picked {fid}, which the current state doesn't have")
-    _require(len(set(d["picked"])) == len(d["picked"]), "a finding picked twice")
-    rs.step = Step(d["step"], d["j"], d["T"], list(d["picked"]))
+    rs.step = Step(d["step"], d["j"], d["T"])
 
 
 def _open_step(rs: RunState, d: dict) -> Step:
@@ -135,24 +131,44 @@ def _open_step(rs: RunState, d: dict) -> Step:
     return st
 
 
+def _step_planned(rs: RunState, d: dict) -> None:
+    st = _open_step(rs, d)
+    _require(st.took_on is None, f"step {d['step']} planned twice")
+    have = {f["id"] for f in rs.findings}
+    for fid in d["took_on"]:
+        _require(fid in have, f"step {d['step']} took on {fid}, which the current state doesn't have")
+    st.took_on = list(d["took_on"])
+
+
 def _fix_checked(rs: RunState, d: dict) -> None:
     st = _open_step(rs, d)
+    _require(st.took_on is not None, "a fix checked before its step was planned")
     _require(st.neighbour is None, "a fix checked after its neighbour was measured")
-    _require(not st.attempts or not st.attempts[-1], "an attempt after every pick was accepted")
+    _require(not st.attempts or not st.attempts[-1], "an attempt after every check passed")
     _require(d["attempt"] == len(st.attempts) + 1,
              f"attempt {d['attempt']} is out of order (expected {len(st.attempts) + 1})")
+    for fid in d["took_on"]:
+        _require(fid in st.took_on, f"attempt {d['attempt']} takes on {fid}, which the brief didn't")
     verdicts = {}
     for v in d["verdicts"]:
-        _require(v["finding"] in st.picked, f"a verdict on {v['finding']}, which wasn't picked")
+        _require(v["finding"] in d["took_on"], f"a verdict on {v['finding']}, which the brief doesn't take on")
         verdicts[v["finding"]] = v["accepted"]
+    st.took_on = list(d["took_on"])
     st.last_verdicts = verdicts
-    st.attempts.append(all(verdicts.get(p, False) for p in st.picked))
+    st.attempts.append(d["architect"]["accepted"] and all(verdicts.get(p, False) for p in st.took_on))
 
 
 def _step_failed(rs: RunState, d: dict) -> None:
     st = _open_step(rs, d)
     _require(st.neighbour is None, "a step failed after its neighbour was measured")
-    _require(not st.attempts or not st.attempts[-1], "a step failed after every pick was accepted")
+    if d["reason"] == "took-on-nothing":
+        _require(st.took_on is None, "a planned step failed for taking on nothing")
+        _require(not d["resisted"], "a step that took on nothing has no resisted findings")
+    else:
+        _require(st.took_on is not None, f"an unplanned step failed with reason {d['reason']}")
+        _require(not st.attempts or not st.attempts[-1], "a step failed after every check passed")
+        for fid in d["resisted"]:
+            _require(fid in st.took_on, f"{fid} resisted, but the brief doesn't take it on")
     rs.fails += 1
     rs.step = None
     rs.next_step += 1
@@ -208,6 +224,8 @@ def replay(events: list[dict]) -> RunState:
                 _measured(rs, d, ev["state"])
             elif t == "step-started":
                 _step_started(rs, d)
+            elif t == "step-planned":
+                _step_planned(rs, d)
             elif t == "fix-checked":
                 _fix_checked(rs, d)
             elif t == "step-failed":
@@ -265,19 +283,20 @@ def next_action(rs: RunState, cfg: dict) -> Action:
                                         "output": core.choose_output(rs.current, rs.best, fe, be)})
 
     if (st := rs.step) is not None:
+        if st.took_on is None:
+            return Action("plan", {"step": st.number})
         if st.neighbour is not None:
             return Action("judge", {"step": st.number})
         if st.attempts and st.attempts[-1]:
             return Action("measure", {"measurement": rs.next_measurement, "purpose": "neighbour",
                                       "step": st.number})
         if len(st.attempts) >= cfg["neighbour"]["A"]:
-            return Action("fail-step", {"step": st.number,
-                                        "resisted": [p for p in st.picked if not st.last_verdicts.get(p)]})
+            return Action("fail-step", {"step": st.number, "reason": "attempts",
+                                        "resisted": [p for p in st.took_on if not st.last_verdicts.get(p)]})
         return Action("attempt", {"step": st.number, "attempt": len(st.attempts) + 1})
 
     if reason := stop(rs, cfg):
         return Action("end", {"reason": reason, "T": core.temperature(rs.j, cfg)})
     if rs.fails >= cfg["neighbour"]["X"]:
         return Action("measure", {"measurement": rs.next_measurement, "purpose": "remeasure"})
-    T = core.temperature(rs.j, cfg)
-    return Action("step", {"step": rs.next_step, "j": rs.j, "T": T, "n": core.picks(T, cfg)})
+    return Action("step", {"step": rs.next_step, "j": rs.j, "T": core.temperature(rs.j, cfg)})

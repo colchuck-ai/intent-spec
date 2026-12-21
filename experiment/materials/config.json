@@ -1,13 +1,12 @@
 {
-  "protocol_version": "3.1.0",
+  "protocol_version": "4.0.0",
   "measure": {
     "m": null
   },
   "schedule": {
     "T0": null,
     "T_min": null,
-    "alpha": 0.977,
-    "n0": 5
+    "alpha": 0.977
   },
   "neighbour": {
     "A": 3,
@@ -48,6 +47,7 @@
   "models": {
     "author": null,
     "reviewer": null,
+    "architect": null,
     "fixer": null,
     "checker": null,
     "chronicler": null

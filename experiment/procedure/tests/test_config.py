@@ -14,12 +14,12 @@ def committed():
 
 
 def test_committed_config_is_valid():
-    assert config.load(ROOT)["protocol_version"] == "3.1.0"
+    assert config.load(ROOT)["protocol_version"] == "4.0.0"
 
 
 def test_starting_values_match_the_protocol():
     c = committed()
-    assert c["schedule"]["alpha"] == 0.977 and c["schedule"]["n0"] == 5
+    assert c["schedule"]["alpha"] == 0.977 and "n0" not in c["schedule"]
     assert c["neighbour"] == {"A": 3, "X": 3, "R": 2}
     assert c["stopping"]["M"] == 10 and c["output"]["k"] == 3 and c["runs"]["K"] == 3
 
@@ -37,6 +37,8 @@ def test_dry_run_values_are_unset():
         lambda c: c["measure"].__setitem__("m", 6),
         lambda c: c["neighbour"].__setitem__("A", 0),
         lambda c: c.__setitem__("extra", 1),
+        lambda c: c["schedule"].__setitem__("n0", 5),
+        lambda c: c["models"].pop("architect"),
         lambda c: c["models"].__setitem__("author", ""),
         lambda c: c["runs"].__setitem__("seeds", [1, 1]),
     ],

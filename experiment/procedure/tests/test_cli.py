@@ -52,8 +52,8 @@ def test_status_of_a_run(at_root, capsys):
 def test_status_of_an_ended_run(at_root, tmp_path, capsys):
     run = tmp_path / "run"
     run.mkdir()
-    lines = (FIXTURES / "run/events.jsonl").read_text().splitlines()[:9]
-    ended = {"seq": 10, "type": "run-ended", "about": "events.jsonl", "state": "h1",
+    lines = (FIXTURES / "run/events.jsonl").read_text().splitlines()[:11]
+    ended = {"seq": 12, "type": "run-ended", "about": "events.jsonl", "state": "h1",
              "data": {"reason": "stuck", "T": 9.77}}
     (run / "events.jsonl").write_text("\n".join(lines + [json.dumps(ended)]) + "\n")
     assert cli.main(["status", str(run)]) == 0

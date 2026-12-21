@@ -20,6 +20,7 @@
       "enum": [
         "measured",
         "step-started",
+        "step-planned",
         "fix-checked",
         "step-failed",
         "for-owner",
@@ -69,6 +70,22 @@
         "properties": {
           "data": {
             "$ref": "#/$defs/step-started"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "step-planned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/step-planned"
           }
         }
       }
@@ -263,8 +280,6 @@
       "required": [
         "T",
         "j",
-        "n",
-        "picked",
         "step"
       ],
       "properties": {
@@ -278,18 +293,77 @@
         },
         "T": {
           "type": "number"
-        },
-        "n": {
+        }
+      },
+      "additionalProperties": false
+    },
+    "step-planned": {
+      "description": "The architect's brief after the filing personas' review and any revision. The whole brief is in step-NNN/brief.json.",
+      "type": "object",
+      "required": [
+        "loosened",
+        "refactors",
+        "step",
+        "took_on"
+      ],
+      "properties": {
+        "step": {
           "type": "integer",
           "minimum": 1
         },
-        "picked": {
+        "took_on": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
           },
-          "minItems": 1
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The findings the brief takes on."
+        },
+        "refactors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reason",
+              "what"
+            ],
+            "properties": {
+              "what": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Changes no finding asked for, each with its reason."
+        },
+        "loosened": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reason",
+              "what"
+            ],
+            "properties": {
+              "what": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Rules, conformance cases or checker functions the change removes or loosens, each with its reason."
         }
       },
       "additionalProperties": false
@@ -297,8 +371,10 @@
     "fix-checked": {
       "type": "object",
       "required": [
+        "architect",
         "attempt",
         "step",
+        "took_on",
         "verdicts"
       ],
       "properties": {
@@ -309,6 +385,33 @@
         "attempt": {
           "type": "integer",
           "minimum": 1
+        },
+        "took_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The findings the brief this attempt built takes on: the planned brief's, less any a revision dropped."
+        },
+        "architect": {
+          "description": "Whether the architect accepted the diff as building its brief.",
+          "type": "object",
+          "required": [
+            "accepted",
+            "reason"
+          ],
+          "properties": {
+            "accepted": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         },
         "verdicts": {
           "type": "array",
@@ -345,7 +448,7 @@
     "step-failed": {
       "type": "object",
       "required": [
-        "escalated",
+        "reason",
         "resisted",
         "step"
       ],
@@ -354,15 +457,20 @@
           "type": "integer",
           "minimum": 1
         },
+        "reason": {
+          "description": "took-on-nothing: the architect took on no finding, or its planning call failed. attempts: A attempts without every check passing. escalated: the fixer escalated.",
+          "enum": [
+            "took-on-nothing",
+            "attempts",
+            "escalated"
+          ]
+        },
         "resisted": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
           }
-        },
-        "escalated": {
-          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -377,6 +485,7 @@
         "source": {
           "enum": [
             "reviewer",
+            "architect",
             "fixer"
           ]
         },

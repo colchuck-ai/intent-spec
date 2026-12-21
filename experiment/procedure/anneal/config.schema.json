@@ -13,12 +13,11 @@
       "properties": {"m": {"$ref": "#/$defs/optional_m"}}
     },
     "schedule": {
-      "type": "object", "additionalProperties": false, "required": ["T0", "T_min", "alpha", "n0"],
+      "type": "object", "additionalProperties": false, "required": ["T0", "T_min", "alpha"],
       "properties": {
         "T0": {"$ref": "#/$defs/optional_positive"},
         "T_min": {"$ref": "#/$defs/optional_positive"},
-        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
-        "n0": {"$ref": "#/$defs/count"}
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}
       }
     },
     "neighbour": {
@@ -77,10 +76,11 @@
     },
     "models": {
       "description": "The LLM each build role runs on, by provider model ID.",
-      "type": "object", "additionalProperties": false, "required": ["author", "reviewer", "fixer", "checker", "chronicler"],
+      "type": "object", "additionalProperties": false, "required": ["author", "reviewer", "architect", "fixer", "checker", "chronicler"],
       "properties": {
         "author": {"$ref": "#/$defs/optional_id"},
         "reviewer": {"$ref": "#/$defs/optional_id"},
+        "architect": {"$ref": "#/$defs/optional_id"},
         "fixer": {"$ref": "#/$defs/optional_id"},
         "checker": {"$ref": "#/$defs/optional_id"},
         "chronicler": {"$ref": "#/$defs/optional_id"}

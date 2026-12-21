@@ -1,4 +1,4 @@
-"""The pure core of anneal: draws, the pick, energy, the schedule, the keep rule
+"""The pure core of anneal: draws, energy, the schedule, the keep rule
 and the output choice (build-protocol.md#who-does-what).
 
 Every function here is a function of its arguments: no files, no clock, no
@@ -6,7 +6,6 @@ network. Randomness comes only from rng(), seeded by the run's seed, a purpose
 and a number, so every draw replays.
 """
 
-import math
 import random
 from datetime import date, timedelta
 
@@ -19,8 +18,8 @@ DATA_KEYWORDS = {"const", "enum", "examples", "default"}
 
 
 def rng(seed: str, purpose: str, number: int) -> random.Random:
-    """An independent stream for one purpose (draw, pick, a reserved set) and one
-    measurement or step number."""
+    """An independent stream for one purpose (a measurement's draw, a reserved
+    set) and one number."""
     return random.Random(f"{seed}:{purpose}:{number}")
 
 
@@ -65,7 +64,7 @@ def draw_products(pool: list[dict], m: int, r: random.Random) -> list[dict]:
     return sample
 
 
-# --- neighbour (build-protocol.md#neighbour) ---------------------------------
+# --- energy (build-protocol.md#energy) ---------------------------------------
 
 
 def weight(severity: str) -> int:
@@ -73,27 +72,6 @@ def weight(severity: str) -> int:
         return WEIGHTS[severity]
     except KeyError:
         raise ValueError(f"unknown severity {severity!r}") from None
-
-
-def pick(findings: list[dict], n: int, r: random.Random) -> list[str]:
-    """Up to n finding IDs without replacement, each draw proportional to its
-    severity weight. Order of the input doesn't matter; order of the output is
-    the order drawn."""
-    left = sorted(findings, key=lambda f: f["id"])
-    weights = [weight(f["severity"]) for f in left]
-    picked = []
-    while left and len(picked) < n:
-        x = r.random() * sum(weights)
-        i = 0
-        while i < len(left) - 1 and x >= weights[i]:
-            x -= weights[i]
-            i += 1
-        picked.append(left.pop(i)["id"])
-        weights.pop(i)
-    return picked
-
-
-# --- energy (build-protocol.md#energy) ---------------------------------------
 
 
 def severity_counts(findings: list[dict]) -> dict[str, int]:
@@ -136,7 +114,7 @@ def size(schema: dict, catalog: dict | None) -> int:
 
 def _schedule(cfg: dict) -> dict:
     s = cfg["schedule"]
-    unset = [k for k in ("T0", "T_min", "alpha", "n0") if s.get(k) is None]
+    unset = [k for k in ("T0", "T_min", "alpha") if s.get(k) is None]
     if unset:
         raise ValueError("config.json: schedule values not set: " + ", ".join(unset))
     return s
@@ -145,12 +123,6 @@ def _schedule(cfg: dict) -> dict:
 def temperature(j: int, cfg: dict) -> float:
     s = _schedule(cfg)
     return s["T0"] * s["alpha"] ** j
-
-
-def picks(T: float, cfg: dict) -> int:
-    """max(1, round half up of n0 · T / T0)."""
-    s = _schedule(cfg)
-    return max(1, math.floor(s["n0"] * T / s["T0"] + 0.5))
 
 
 # --- acceptance and output (build-protocol.md#acceptance, #output) ---------------

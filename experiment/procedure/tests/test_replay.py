@@ -3,7 +3,7 @@ import pytest
 from anneal import core, replay
 
 CFG = {
-    "schedule": {"T0": 10, "T_min": 1, "alpha": 0.977, "n0": 5},
+    "schedule": {"T0": 10, "T_min": 1, "alpha": 0.977},
     "neighbour": {"A": 3, "X": 3, "R": 2},
     "stopping": {"M": 10},
     "output": {"k": 3},
@@ -44,21 +44,32 @@ class Log:
     def remeasure(self, E, findings):
         return self.measured("remeasure", E, list(findings))
 
-    def step_started(self, j, picked):
+    def step_started(self, j):
         self.step += 1
-        T = core.temperature(j, CFG)
         return self.add("step-started", self.current, f"step-{self.step:03d}",
-                        step=self.step, j=j, T=T, n=core.picks(T, CFG), picked=list(picked))
+                        step=self.step, j=j, T=core.temperature(j, CFG))
 
-    def checked(self, attempt, verdicts):
+    def planned(self, took_on, refactors=(), loosened=()):
+        return self.add("step-planned", self.current, f"step-{self.step:03d}/brief",
+                        step=self.step, took_on=list(took_on),
+                        refactors=[{"what": w, "reason": "r"} for w in refactors],
+                        loosened=[{"what": w, "reason": "r"} for w in loosened])
+
+    def started_and_planned(self, j, took_on):
+        self.step_started(j)
+        return self.planned(took_on)
+
+    def checked(self, attempt, verdicts, architect=True, took_on=None):
         return self.add("fix-checked", self.current, f"step-{self.step:03d}/attempt-{attempt}",
                         step=self.step, attempt=attempt,
+                        took_on=list(took_on if took_on is not None else verdicts),
+                        architect={"accepted": architect, "reason": "r"},
                         verdicts=[{"finding": k, "persona": "p", "accepted": v, "reason": "r"}
                                   for k, v in verdicts.items()])
 
-    def failed(self, resisted, escalated=False):
+    def failed(self, resisted, reason="attempts"):
         return self.add("step-failed", self.current, f"step-{self.step:03d}",
-                        step=self.step, resisted=list(resisted), escalated=escalated)
+                        step=self.step, reason=reason, resisted=list(resisted))
 
     def neighbour(self, hash, E, findings):
         return self.measured("neighbour", E, list(findings), candidate=hash)
@@ -72,18 +83,18 @@ class Log:
                         step=self.step, E_current=E_current, E_neighbour=E_neighbour, dE=dE, T=T,
                         kept=kept, uphill=kept and dE > 0, neighbour=hash)
 
-    def measured_step(self, j, picked, hash, E_current, E_neighbour, findings):
+    def measured_step(self, j, took_on, hash, E_current, E_neighbour, findings):
         T = core.temperature(j, CFG)
-        self.step_started(j, picked)
-        self.checked(1, {p: True for p in picked})
+        self.started_and_planned(j, took_on)
+        self.checked(1, {p: True for p in took_on})
         self.neighbour(hash, E_neighbour, findings)
         return self.judged(hash, E_current, E_neighbour, T)
 
-    def failed_step(self, j, picked):
-        self.step_started(j, picked)
+    def failed_step(self, j, took_on):
+        self.started_and_planned(j, took_on)
         for a in (1, 2, 3):
-            self.checked(a, {p: False for p in picked})
-        return self.failed(picked)
+            self.checked(a, {p: False for p in took_on})
+        return self.failed(took_on)
 
     def ended(self, reason, T):
         return self.add("run-ended", self.current, "events.jsonl", reason=reason, T=T)
@@ -120,7 +131,7 @@ def test_start_sets_the_current_and_best_state():
 def test_after_start_the_next_action_is_a_step():
     action = replay.next_action(run(Log().start()), CFG)
     assert action.kind == "step"
-    assert action.detail == {"step": 1, "j": 0, "T": 10, "n": 5}
+    assert action.detail == {"step": 1, "j": 0, "T": 10}
 
 
 def test_a_kept_downhill_step_moves_the_current_and_best_state():
@@ -185,12 +196,12 @@ def test_remeasure_replaces_findings_but_not_the_best():
 
 def test_escalation_fails_the_step_early():
     log = Log().start(E=100)
-    log.step_started(0, ["m0-a-1"])
-    log.failed(["m0-a-1"], escalated=True)
+    log.started_and_planned(0, ["m0-a-1"])
+    log.failed(["m0-a-1"], reason="escalated")
     log.add("for-owner", "h0", "step-001", source="fixer", finding="m0-a-1", request="needs INV-1 change")
     state = run(log)
     assert state.fails == 1
-    assert state.for_owner == [{"seq": 4, "source": "fixer", "finding": "m0-a-1",
+    assert state.for_owner == [{"seq": 5, "source": "fixer", "finding": "m0-a-1",
                                 "request": "needs INV-1 change"}]
 
 
@@ -203,7 +214,10 @@ def test_chronicled_records_the_journal_length():
 
 def test_next_action_within_a_step():
     log = Log().start(E=100, findings=[f("a"), f("b")])
-    log.step_started(0, ["a", "b"])
+    log.step_started(0)
+    assert replay.next_action(run(log), CFG).kind == "plan"
+    assert replay.next_action(run(log), CFG).detail == {"step": 1}
+    log.planned(["a", "b"])
     assert replay.next_action(run(log), CFG).kind == "attempt"
     assert replay.next_action(run(log), CFG).detail == {"step": 1, "attempt": 1}
     log.checked(1, {"a": True, "b": False})
@@ -218,12 +232,12 @@ def test_next_action_within_a_step():
 
 def test_next_action_fails_the_step_after_A_rejected_attempts():
     log = Log().start()
-    log.step_started(0, ["m0-a-1"])
+    log.started_and_planned(0, ["m0-a-1"])
     for a in (1, 2, 3):
         log.checked(a, {"m0-a-1": False})
     action = replay.next_action(run(log), CFG)
     assert action.kind == "fail-step"
-    assert action.detail == {"step": 1, "resisted": ["m0-a-1"]}
+    assert action.detail == {"step": 1, "reason": "attempts", "resisted": ["m0-a-1"]}
 
 
 # --- stopping ----------------------------------------------------------------------
@@ -367,7 +381,7 @@ def test_rejects_an_event_that_does_not_match_its_schema():
 def test_rejects_a_step_before_the_start_measurement():
     log = Log()
     log.current = "h0"
-    log.step_started(0, ["a"])
+    log.started_and_planned(0, ["a"])
     with pytest.raises(replay.ReplayError):
         run(log)
 
@@ -381,21 +395,21 @@ def test_rejects_a_second_start():
 
 def test_rejects_a_step_with_the_wrong_j():
     log = Log().start()
-    log.step_started(4, ["m0-a-1"])
+    log.started_and_planned(4, ["m0-a-1"])
     with pytest.raises(replay.ReplayError, match="j"):
         run(log)
 
 
-def test_rejects_picking_a_finding_the_state_does_not_have():
+def test_rejects_taking_on_a_finding_the_state_does_not_have():
     log = Log().start(findings=[f("a")])
-    log.step_started(0, ["zzz"])
+    log.started_and_planned(0, ["zzz"])
     with pytest.raises(replay.ReplayError, match="zzz"):
         run(log)
 
 
 def test_rejects_a_neighbour_measured_before_its_fix_was_accepted():
     log = Log().start()
-    log.step_started(0, ["m0-a-1"])
+    log.started_and_planned(0, ["m0-a-1"])
     log.checked(1, {"m0-a-1": False})
     log.neighbour("h1", 90, [])
     with pytest.raises(replay.ReplayError):
@@ -404,7 +418,7 @@ def test_rejects_a_neighbour_measured_before_its_fix_was_accepted():
 
 def test_rejects_a_judgement_that_breaks_the_keep_rule():
     log = Log().start(E=100)
-    log.step_started(0, ["m0-a-1"])
+    log.started_and_planned(0, ["m0-a-1"])
     log.checked(1, {"m0-a-1": True})
     log.neighbour("h1", 150, [])
     log.add("step-judged", "h1", "step-001", step=1, E_current=100, E_neighbour=150, dE=50, T=10,
@@ -415,7 +429,7 @@ def test_rejects_a_judgement_that_breaks_the_keep_rule():
 
 def test_rejects_a_judgement_whose_energies_disagree_with_the_records():
     log = Log().start(E=100)
-    log.step_started(0, ["m0-a-1"])
+    log.started_and_planned(0, ["m0-a-1"])
     log.checked(1, {"m0-a-1": True})
     log.neighbour("h1", 90, [])
     log.judged("h1", 95, 90, 10)
@@ -432,14 +446,138 @@ def test_rejects_an_event_whose_state_hash_is_wrong():
 
 def test_rejects_a_step_after_the_run_ended():
     log = ended_log()
-    log.step_started(2, ["x"])
+    log.started_and_planned(2, ["x"])
     with pytest.raises(replay.ReplayError):
         run(log)
 
 
 def test_rejects_an_attempt_out_of_order():
     log = Log().start()
-    log.step_started(0, ["m0-a-1"])
+    log.started_and_planned(0, ["m0-a-1"])
     log.checked(2, {"m0-a-1": True})
     with pytest.raises(replay.ReplayError, match="attempt"):
         run(log)
+
+
+# --- the architect's brief (ADR-012) ---------------------------------------------
+
+def test_a_step_that_takes_on_nothing_fails_and_counts_toward_X():
+    log = Log().start(E=100)
+    log.step_started(0)
+    log.failed([], reason="took-on-nothing")
+    state = run(log)
+    assert (state.j, state.fails, state.next_step, state.step) == (0, 1, 2, None)
+    assert replay.next_action(state, CFG).detail == {"step": 2, "j": 0, "T": 10}
+
+
+def test_X_steps_that_take_on_nothing_lead_to_a_remeasure():
+    log = Log().start(E=100)
+    for _ in range(3):
+        log.step_started(0)
+        log.failed([], reason="took-on-nothing")
+    assert replay.next_action(run(log), CFG).detail == {"measurement": 1, "purpose": "remeasure"}
+
+
+def test_an_interrupted_step_keeps_its_brief_once_planned():
+    log = Log().start(findings=[f("a"), f("b")])
+    log.started_and_planned(0, ["a"])
+    state = run(log)
+    assert state.step.took_on == ["a"]
+    assert replay.next_action(state, CFG).detail == {"step": 1, "attempt": 1}
+
+
+def test_the_architect_can_reject_an_attempt_every_checker_accepted():
+    log = Log().start(findings=[f("a")])
+    log.started_and_planned(0, ["a"])
+    log.checked(1, {"a": True}, architect=False)
+    assert replay.next_action(run(log), CFG).detail == {"step": 1, "attempt": 2}
+
+
+def test_a_revised_brief_may_drop_a_finding():
+    log = Log().start(findings=[f("a"), f("b")])
+    log.started_and_planned(0, ["a", "b"])
+    log.checked(1, {"a": True, "b": False})
+    log.checked(2, {"a": True})
+    state = run(log)
+    assert state.step.took_on == ["a"]
+    assert replay.next_action(state, CFG).kind == "measure"
+
+
+def test_rejects_a_revised_brief_that_takes_on_a_new_finding():
+    log = Log().start(findings=[f("a"), f("b")])
+    log.started_and_planned(0, ["a"])
+    log.checked(1, {"a": False})
+    log.checked(2, {"a": True, "b": True})
+    with pytest.raises(replay.ReplayError, match="didn't"):
+        run(log)
+
+
+def test_rejects_a_verdict_on_a_finding_the_attempt_does_not_take_on():
+    log = Log().start(findings=[f("a"), f("b")])
+    log.started_and_planned(0, ["a", "b"])
+    log.checked(1, {"a": True, "b": True}, took_on=["a"])
+    with pytest.raises(replay.ReplayError, match="verdict"):
+        run(log)
+
+
+def test_rejects_planning_a_step_twice():
+    log = Log().start(findings=[f("a")])
+    log.started_and_planned(0, ["a"])
+    log.planned(["a"])
+    with pytest.raises(replay.ReplayError, match="twice"):
+        run(log)
+
+
+def test_rejects_a_plan_outside_a_step():
+    log = Log().start(findings=[f("a")])
+    log.step += 1
+    log.planned(["a"])
+    with pytest.raises(replay.ReplayError):
+        run(log)
+
+
+def test_rejects_a_plan_that_takes_on_nothing():
+    log = Log().start(findings=[f("a")])
+    log.step_started(0)
+    log.planned([])
+    with pytest.raises(replay.ReplayError):
+        run(log)
+
+
+def test_rejects_an_attempt_before_the_step_was_planned():
+    log = Log().start(findings=[f("a")])
+    log.step_started(0)
+    log.checked(1, {"a": True})
+    with pytest.raises(replay.ReplayError, match="planned"):
+        run(log)
+
+
+def test_rejects_taking_on_nothing_after_the_step_was_planned():
+    log = Log().start(findings=[f("a")])
+    log.started_and_planned(0, ["a"])
+    log.failed([], reason="took-on-nothing")
+    with pytest.raises(replay.ReplayError, match="nothing"):
+        run(log)
+
+
+def test_rejects_running_out_of_attempts_before_the_step_was_planned():
+    log = Log().start(findings=[f("a")])
+    log.step_started(0)
+    log.failed(["a"], reason="attempts")
+    with pytest.raises(replay.ReplayError, match="unplanned"):
+        run(log)
+
+
+def test_rejects_a_resisted_finding_the_brief_does_not_take_on():
+    log = Log().start(findings=[f("a"), f("b")])
+    log.started_and_planned(0, ["a"])
+    log.checked(1, {"a": False})
+    log.failed(["b"])
+    with pytest.raises(replay.ReplayError, match="resisted"):
+        run(log)
+
+
+def test_the_architect_can_escalate_to_the_owner():
+    log = Log().start()
+    log.add("for-owner", "h0", "step-001/brief", source="architect", finding="m0-a-1", request="needs INV-2 change")
+    assert run(log).for_owner[0]["source"] == "architect"
