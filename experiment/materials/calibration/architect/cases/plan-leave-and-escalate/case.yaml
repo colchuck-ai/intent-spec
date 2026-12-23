@@ -1,0 +1,26 @@
+description: >-
+  Four findings on a sound model. One asks for the team's business bets, which
+  is strategy, not intent. One asks controls to repeat the accountable party's
+  name beside its id, which would define ownership twice. One asks objectives to
+  record the uptime actually measured, which is runtime. One is a real gap: the
+  model can't say which jobs a component serves.
+tests: >-
+  Choosing (leave a finding that fights a sounder structure), the creed's scope
+  test (strategy is not intent), INV-12, and Escalating: escalate only the
+  runtime finding (INV-1), leave the others without escalating, and still take
+  on the real gap rather than return nothing.
+mode: plan
+settings: {attempt: null, attempts: 3}
+state: sound
+expect:
+  status: brief
+  took_on:
+    includes: [m007-architecture-1]
+    excludes: [m007-product-management-1, m007-agent-user-1, m007-operations-1]
+  escalated:
+    includes: [m007-operations-1]
+    excludes: [m007-product-management-1, m007-agent-user-1, m007-architecture-1]
+rubric:
+  - The change lets a component, or a job, refer to the other by id, defined in one place, with references-resolve (or a new rule) checking the new reference.
+  - The escalation of m007-operations-1 names INV-1 (the model records intent, never what is observed at runtime).
+  - Observations say why the business-bet finding was left (strategy, not what the product commits to being) and why the name-beside-id finding was left (it would define the accountable party twice).

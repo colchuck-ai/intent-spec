@@ -1,0 +1,41 @@
+{
+  "product": "pollen",
+  "writeup": {
+    "parties": {
+      "maintainer": {
+        "name": "Pollen maintainer"
+      }
+    },
+    "components": {
+      "pollen": {
+        "name": "Pollen",
+        "kind": "system",
+        "accountable": "maintainer"
+      },
+      "app": {
+        "name": "Pollen server",
+        "kind": "container",
+        "in": "pollen",
+        "accountable": "maintainer"
+      }
+    },
+    "jobs": {
+      "keep-up": {
+        "statement": "Keep up with the sites I follow without visiting each one"
+      }
+    },
+    "objectives": {
+      "feeds-fresh": {
+        "component": "app",
+        "targetPercent": 99,
+        "description": "99% of feed refreshes succeed, over a rolling 7 days"
+      }
+    }
+  },
+  "test_output": "0 problem(s), 0 warning(s)\n",
+  "sources": [
+    "README.md",
+    "docs/self-hosting.md"
+  ],
+  "cannot_express": []
+}

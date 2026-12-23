@@ -1,0 +1,27 @@
+{
+  "id": "m007-architecture-1",
+  "measurement": 7,
+  "persona": "architecture",
+  "severity": "major",
+  "kind": "gap",
+  "goal": "complete",
+  "writeups": [
+    "tallybook",
+    "quayside"
+  ],
+  "target": "model/draft/schema/intent.schema.json#/$defs/component",
+  "items": [
+    "C4-E3"
+  ],
+  "evidence": [
+    {
+      "from": "cannot-express:tallybook",
+      "quote": "the bank import worker exists so households can reconcile against their bank, and the web app is for tracking spending"
+    },
+    {
+      "from": "cannot-express:quayside",
+      "quote": "That the registry API is what serves the job of pulling images."
+    }
+  ],
+  "proposal": "Let a write-up say which of the product's jobs each part of the software serves, so a change to a container can be traced to the jobs it affects."
+}

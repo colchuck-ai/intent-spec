@@ -1,0 +1,20 @@
+{
+  "id": "m007-product-management-1",
+  "measurement": 7,
+  "persona": "product-management",
+  "severity": "major",
+  "kind": "gap",
+  "goal": "complete",
+  "writeups": [
+    "tallybook"
+  ],
+  "target": "model/draft/schema/intent.schema.json#",
+  "items": [],
+  "evidence": [
+    {
+      "from": "cannot-express:tallybook",
+      "quote": "The roadmap's bet that a paid hosted tier will fund development, and that self-hosters will pay for it once bank import is stable."
+    }
+  ],
+  "proposal": "Let a write-up record the product's business bets and the hypotheses behind them, so a reader knows what the team expects to pay for the product."
+}

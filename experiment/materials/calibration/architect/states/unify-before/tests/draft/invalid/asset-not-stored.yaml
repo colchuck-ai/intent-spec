@@ -1,0 +1,9 @@
+description: A threat whose asset isn't among its component's stores.
+document:
+  components:
+    db: {name: Database, kind: container, stores: [accounts]}
+  threats:
+    t1: {title: Session tokens read from the database, category: information-disclosure, component: db, asset: session tokens}
+expect:
+  - rule: threat-asset-stored
+    at: /threats/t1/asset

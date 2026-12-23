@@ -1,0 +1,38 @@
+diff --git a/model/draft/schema/intent.schema.json b/model/draft/schema/intent.schema.json
+index 903982c..1d2c87e 100644
+--- a/model/draft/schema/intent.schema.json
++++ b/model/draft/schema/intent.schema.json
+@@ -80,7 +80,17 @@
+       "properties": {
+         "component": {"description": "The id of the component the objective is for.", "type": "string"},
+         "targetPercent": {"type": "number", "minimum": 0, "exclusiveMaximum": 100},
+-        "description": {"type": "string"}
++        "description": {"type": "string"},
++        "timeWindow": {
++          "description": "The period the objective is evaluated over.",
++          "type": "object",
++          "additionalProperties": false,
++          "required": ["duration", "rolling"],
++          "properties": {
++            "duration": {"description": "A positive integer and one of m, h, d, w, M, Q, Y, such as 7d or 1M.", "type": "string", "pattern": "^[1-9][0-9]*[mhdwMQY]$"},
++            "rolling": {"description": "true for a rolling window, false for one aligned to the calendar.", "type": "boolean"}
++          }
++        }
+       }
+     }
+   }
+diff --git a/tests/draft/valid/time-window.yaml b/tests/draft/valid/time-window.yaml
+new file mode 100644
+index 0000000..069da44
+--- /dev/null
++++ b/tests/draft/valid/time-window.yaml
+@@ -0,0 +1,9 @@
++description: Objectives evaluated over a rolling week and over each calendar month.
++document:
++  parties:
++    core: {name: Core team}
++  components:
++    api: {name: API, kind: container, accountable: core}
++  objectives:
++    weekly: {component: api, targetPercent: 99, timeWindow: {duration: 7d, rolling: true}}
++    monthly: {component: api, targetPercent: 99.9, timeWindow: {duration: 1month, rolling: false}}

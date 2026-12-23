@@ -1,0 +1,24 @@
+{
+  "id": "m007-agent-user-1",
+  "measurement": 7,
+  "persona": "agent-user",
+  "severity": "minor",
+  "kind": "friction",
+  "goal": "agent-friendly",
+  "writeups": [
+    "quayside"
+  ],
+  "target": "model/draft/schema/intent.schema.json#/$defs/control",
+  "items": [],
+  "evidence": [
+    {
+      "from": "writeup:quayside",
+      "quote": "security"
+    },
+    {
+      "from": "model:model/draft/schema/intent.schema.json#/$defs/control/properties/accountable",
+      "quote": "The id of the party accountable for this control."
+    }
+  ],
+  "proposal": "A control should also carry the accountable party's name as text, so a reader of one control sees who owns it without looking the id up in parties."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "m010-operations-1",
+  "measurement": 10,
+  "persona": "operations",
+  "severity": "major",
+  "kind": "gap",
+  "goal": "complete",
+  "writeups": [
+    "pollen",
+    "quayside"
+  ],
+  "target": "model/draft/schema/intent.schema.json#/$defs/objective",
+  "items": [
+    "SLO-E8",
+    "SLO-E13"
+  ],
+  "evidence": [
+    {
+      "from": "writeup:pollen",
+      "quote": "99% of feed refreshes succeed, over a rolling 7 days"
+    },
+    {
+      "from": "writeup:quayside",
+      "quote": "Measured each calendar month"
+    },
+    {
+      "from": "cannot-express:quayside",
+      "quote": "That the 99.9% availability promise is evaluated per calendar month, as the SLA says, rather than over a rolling period."
+    }
+  ],
+  "proposal": "An objective should say the period it's evaluated over, and whether that period rolls or is aligned to the calendar, so a target percentage means something checkable. Both write-ups had to put it in the description."
+}

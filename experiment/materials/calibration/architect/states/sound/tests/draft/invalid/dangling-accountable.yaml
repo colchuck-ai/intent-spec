@@ -1,0 +1,9 @@
+description: A control whose accountable party doesn't exist.
+document:
+  parties:
+    maintainers: {name: Core maintainers}
+  controls:
+    backups: {statement: Every database is backed up nightly, accountable: ops}
+expect:
+  - rule: references-resolve
+    at: /controls/backups/accountable

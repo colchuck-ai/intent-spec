@@ -1,0 +1,11 @@
+{
+  "change": "Add an optional property timeWindow to objective: an object with two required properties, duration (a string in duration shorthand, a positive integer followed by one of m, h, d, w, M, Q or Y, such as 7d or 1M) and rolling (a boolean: true for a rolling window, false for one aligned to the calendar). The schema enforces the shorthand with a pattern. Add a valid case with one rolling and one calendar-aligned window.",
+  "took_on": [
+    {
+      "finding": "m010-operations-1",
+      "how": "An objective's time window says how long the period is and whether it rolls or follows the calendar, so Pollen's rolling 7 days is duration 7d with rolling true, and Quayside's calendar month is duration 1M with rolling false, neither in the description any more. The schema refuses a duration that isn't in the shorthand."
+    }
+  ],
+  "refactors": [],
+  "loosened": []
+}

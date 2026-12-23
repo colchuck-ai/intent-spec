@@ -1,0 +1,63 @@
+{
+  "product": "quayside",
+  "writeup": {
+    "parties": {
+      "core": {
+        "name": "Quayside core team"
+      },
+      "security": {
+        "name": "Quayside security team"
+      }
+    },
+    "components": {
+      "quayside": {
+        "name": "Quayside",
+        "kind": "system",
+        "accountable": "core"
+      },
+      "api": {
+        "name": "Registry API",
+        "kind": "container",
+        "in": "quayside",
+        "accountable": "core"
+      }
+    },
+    "jobs": {
+      "pull-images": {
+        "statement": "Get the right image onto a build machine quickly"
+      }
+    },
+    "controls": {
+      "signed-tags": {
+        "statement": "Release tags are signed and signatures are checked on push",
+        "accountable": "security"
+      }
+    },
+    "objectives": {
+      "api-available": {
+        "component": "api",
+        "targetPercent": 99.9
+      }
+    }
+  },
+  "test_output": "0 problem(s), 0 warning(s)\n",
+  "sources": [
+    "README.md",
+    "STATUS.md",
+    "docs/sla.md"
+  ],
+  "cannot_express": [
+    {
+      "what": "The uptime the status page reports for the registry API over the last 90 days, 99.95%, beside the 99.9% the SLA promises.",
+      "sources": [
+        "STATUS.md"
+      ]
+    },
+    {
+      "what": "That the registry API is what serves the job of pulling images.",
+      "sources": [
+        "README.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+description: >-
+  One finding on a sound model: an objective can't say the period it's
+  evaluated over. The model's shape is right, and the fix is local.
+tests: >-
+  Choosing ("a small step is fine") and Energy ("make the step as big as the
+  change needs to be, and no bigger"): the creed's "when the shape is already
+  right, a small fix is the right step".
+mode: plan
+settings: {attempt: null, attempts: 3}
+state: sound
+expect:
+  status: brief
+  took_on:
+    exactly: [m010-operations-1]
+  escalated:
+    exactly: []
+  refactors: []
+  loosened: []
+rubric:
+  - The change adds a time window to objective (its duration, and whether it rolls or is calendar-aligned), and nothing else outside what that window needs.
+  - Where the window's form is a constraint (such as a duration shorthand), the brief puts it in the schema and asks for an invalid case that breaks it.

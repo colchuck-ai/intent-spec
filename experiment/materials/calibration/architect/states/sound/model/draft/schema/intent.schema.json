@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intent document",
+  "description": "One document of product intent: what a product is meant to be, never what is observed at runtime.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "parties": {
+      "description": "The people, teams and organisations who answer for the product's intent, by id.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/party"}
+    },
+    "components": {
+      "description": "What the software is made of, by id.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/component"}
+    },
+    "jobs": {
+      "description": "The jobs the product is hired to do, by id.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/job"}
+    },
+    "controls": {
+      "description": "The controls that govern the product, by id.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/control"}
+    },
+    "objectives": {
+      "description": "The reliability the product promises, by id.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/objective"}
+    }
+  },
+  "$defs": {
+    "party": {
+      "description": "A person, team or organisation that answers for some of the product's intent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1}
+      }
+    },
+    "component": {
+      "description": "A software system, a container in it, or a component in a container.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "accountable"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["system", "container", "component"]},
+        "in": {"description": "The id of the component this one is part of.", "type": "string"},
+        "accountable": {"description": "The id of the party accountable for this component.", "type": "string"}
+      }
+    },
+    "job": {
+      "description": "A job the product is hired to do, stated without naming a solution.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement"],
+      "properties": {
+        "statement": {"type": "string", "minLength": 1}
+      }
+    },
+    "control": {
+      "description": "A control that governs the product.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "accountable"],
+      "properties": {
+        "statement": {"type": "string", "minLength": 1},
+        "accountable": {"description": "The id of the party accountable for this control.", "type": "string"}
+      }
+    },
+    "objective": {
+      "description": "A reliability target the product promises for one component.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component", "targetPercent"],
+      "properties": {
+        "component": {"description": "The id of the component the objective is for.", "type": "string"},
+        "targetPercent": {"type": "number", "minimum": 0, "exclusiveMaximum": 100},
+        "description": {"type": "string"}
+      }
+    }
+  }
+}

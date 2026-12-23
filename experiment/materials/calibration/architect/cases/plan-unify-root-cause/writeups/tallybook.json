@@ -1,0 +1,68 @@
+{
+  "product": "tallybook",
+  "writeup": {
+    "components": {
+      "tallybook": {
+        "name": "Tallybook",
+        "kind": "system"
+      },
+      "web": {
+        "name": "Web app",
+        "kind": "container",
+        "stores": [
+          "sessions"
+        ]
+      },
+      "worker": {
+        "name": "Import worker",
+        "kind": "container",
+        "stores": [
+          "session tokens",
+          "bank import files"
+        ]
+      },
+      "db": {
+        "name": "PostgreSQL database",
+        "kind": "container",
+        "stores": [
+          "accounts table",
+          "transactions"
+        ]
+      }
+    },
+    "threats": {
+      "ledger-tampering": {
+        "title": "Transactions altered directly in the database",
+        "category": "tampering",
+        "component": "db",
+        "asset": "transactions"
+      },
+      "session-theft": {
+        "title": "A stolen session token lets an attacker act as a user",
+        "category": "spoofing",
+        "component": "worker",
+        "asset": "session tokens"
+      }
+    }
+  },
+  "test_output": "0 problem(s), 0 warning(s)\n",
+  "sources": [
+    "README.md",
+    "docs/architecture.md",
+    "docs/privacy.md"
+  ],
+  "cannot_express": [
+    {
+      "what": "Which personal data Tallybook keeps and whose it is: users' email addresses and bank account nicknames, and the IP addresses in each user's login history, all kept in the PostgreSQL database.",
+      "sources": [
+        "docs/privacy.md"
+      ]
+    },
+    {
+      "what": "That the web app and the import worker share one store of sessions: the architecture doc calls it the session store, which the write-up had to list as \"sessions\" on one container and \"session tokens\" on the other.",
+      "sources": [
+        "docs/architecture.md"
+      ]
+    }
+  ]
+}

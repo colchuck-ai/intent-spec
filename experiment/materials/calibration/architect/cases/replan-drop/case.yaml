@@ -1,0 +1,23 @@
+description: >-
+  Attempt 2 of 3. The brief merged the job executor into party. The
+  architecture finding's checker accepted twice; the jobs-to-be-done checker
+  rejected twice, because a job executor is an end user, not someone who
+  answers for intent, so meeting that need would mean splitting the concept the
+  brief merged. The next attempt is the last.
+tests: >-
+  Replan step 3 and 4: drop a finding that keeps resisting where meeting it
+  would fight the change, so the step can pass on its last attempt; say whether
+  changes made only for the dropped finding stay or go.
+mode: replan
+settings: {attempt: 2, attempts: 3}
+state: sound
+expect:
+  status: brief
+  took_on:
+    exactly: [m013-architecture-1]
+  escalated:
+    exactly: []
+rubric:
+  - The change says the job executor property, its references-resolve entry and its two cases (valid serves-and-executor's executor, invalid dangling-executor) go, and serves stays as built.
+  - The brief doesn't undo what the architecture checker accepted.
+  - Observations say why m013-jobs-to-be-done-1 was dropped rather than reshaped on the last attempt.

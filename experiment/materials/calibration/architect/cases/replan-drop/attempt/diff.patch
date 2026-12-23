@@ -1,0 +1,107 @@
+diff --git a/model/draft/rules/rules.yaml b/model/draft/rules/rules.yaml
+index 23a07ac..93e5c9c 100644
+--- a/model/draft/rules/rules.yaml
++++ b/model/draft/rules/rules.yaml
+@@ -7,6 +7,6 @@ rules:
+   - id: references-resolve
+     severity: error
+     statement: >-
+-      Every reference names an item of the kind it refers to: a component's in names a component, a component's or a control's accountable names a party, and an objective's component names a component.
++      Every reference names an item of the kind it refers to: a component's in names a component, a component's or a control's accountable names a party, an objective's component names a component, every id in a component's serves names a job, and a job's executor names a party.
+     hint: >-
+       Add the missing item, or correct the id.
+diff --git a/model/draft/schema/intent.schema.json b/model/draft/schema/intent.schema.json
+index 903982c..30e0f4f 100644
+--- a/model/draft/schema/intent.schema.json
++++ b/model/draft/schema/intent.schema.json
+@@ -50,7 +50,8 @@
+         "name": {"type": "string", "minLength": 1},
+         "kind": {"enum": ["system", "container", "component"]},
+         "in": {"description": "The id of the component this one is part of.", "type": "string"},
+-        "accountable": {"description": "The id of the party accountable for this component.", "type": "string"}
++        "accountable": {"description": "The id of the party accountable for this component.", "type": "string"},
++        "serves": {"description": "The ids of the jobs this component does work for.", "type": "array", "items": {"type": "string"}, "uniqueItems": true}
+       }
+     },
+     "job": {
+@@ -59,7 +60,8 @@
+       "additionalProperties": false,
+       "required": ["statement"],
+       "properties": {
+-        "statement": {"type": "string", "minLength": 1}
++        "statement": {"type": "string", "minLength": 1},
++        "executor": {"description": "The id of the party who does the job.", "type": "string"}
+       }
+     },
+     "control": {
+diff --git a/reference/rules.py b/reference/rules.py
+index e2de391..fc3db5c 100644
+--- a/reference/rules.py
++++ b/reference/rules.py
+@@ -13,6 +13,8 @@ _REFERENCES = (
+     ("components", "accountable", "parties"),
+     ("controls", "accountable", "parties"),
+     ("objectives", "component", "components"),
++    ("components", "serves", "jobs"),
++    ("jobs", "executor", "parties"),
+ )
+ 
+ 
+@@ -23,6 +25,11 @@ def _escape(token: str) -> str:
+ def references_resolve(document):
+     for source, prop, target in _REFERENCES:
+         for item_id, item in document.get(source, {}).items():
+-            ref = item.get(prop)
+-            if ref is not None and ref not in document.get(target, {}):
+-                yield f"/{source}/{_escape(item_id)}/{prop}", f"{prop} names {ref!r}, which is not in {target}"
++            refs = item.get(prop)
++            if refs is None:
++                continue
++            listed = isinstance(refs, list)
++            for i, ref in enumerate(refs if listed else [refs]):
++                if ref not in document.get(target, {}):
++                    at = f"/{source}/{_escape(item_id)}/{prop}" + (f"/{i}" if listed else "")
++                    yield at, f"{prop} names {ref!r}, which is not in {target}"
+diff --git a/tests/draft/invalid/dangling-executor.yaml b/tests/draft/invalid/dangling-executor.yaml
+new file mode 100644
+index 0000000..e482f70
+--- /dev/null
++++ b/tests/draft/invalid/dangling-executor.yaml
+@@ -0,0 +1,7 @@
++description: A job whose executor isn't a party.
++document:
++  jobs:
++    reconcile: {statement: Confirm the household's records match the bank's, executor: bookkeeper}
++expect:
++  - rule: references-resolve
++    at: /jobs/reconcile/executor
+diff --git a/tests/draft/invalid/dangling-serves.yaml b/tests/draft/invalid/dangling-serves.yaml
+new file mode 100644
+index 0000000..395b36e
+--- /dev/null
++++ b/tests/draft/invalid/dangling-serves.yaml
+@@ -0,0 +1,9 @@
++description: A component serves a job that doesn't exist.
++document:
++  parties:
++    maintainers: {name: Maintainers}
++  components:
++    importer: {name: Bank import worker, kind: container, accountable: maintainers, serves: [reconcile]}
++expect:
++  - rule: references-resolve
++    at: /components/importer/serves/0
+diff --git a/tests/draft/valid/serves-and-executor.yaml b/tests/draft/valid/serves-and-executor.yaml
+new file mode 100644
+index 0000000..d30ff9c
+--- /dev/null
++++ b/tests/draft/valid/serves-and-executor.yaml
+@@ -0,0 +1,9 @@
++description: A container serves a job, and the job names its executor.
++document:
++  parties:
++    maintainers: {name: Maintainers}
++    bookkeeper: {name: Household bookkeeper}
++  components:
++    importer: {name: Bank import worker, kind: container, accountable: maintainers, serves: [reconcile]}
++  jobs:
++    reconcile: {statement: Confirm the household's records match the bank's, executor: bookkeeper}

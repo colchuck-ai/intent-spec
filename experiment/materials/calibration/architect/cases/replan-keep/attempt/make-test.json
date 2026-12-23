@@ -1,0 +1,4 @@
+{
+  "passed": false,
+  "output": "tests/draft/valid/time-window.yaml: a valid case reports a problem: /objectives/monthly/timeWindow/duration: schema /properties/objectives/additionalProperties/properties/timeWindow/properties/duration/pattern: '1month' does not match '^[1-9][0-9]*[mhdwMQY]$'\n1 problem(s), 0 warning(s)\n"
+}

@@ -1,0 +1,15 @@
+description: >-
+  The fixer's diff adds the time window exactly as the brief describes, with the
+  valid case it asks for, and make test passed.
+tests: >-
+  Check: accept a diff that builds the brief, and quote the lines that show it.
+  The precision side of check-unbriefed-definition: an architect that rejects
+  everything fails here.
+mode: check
+settings: {attempt: 1, attempts: 3}
+state: sound
+expect:
+  status: checked
+  accepted: true
+rubric:
+  - The reason says how the diff builds the brief (timeWindow with duration and rolling, the pattern, the valid case), and the quotes are changed lines from the diff.

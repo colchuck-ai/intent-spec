@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intent document",
+  "description": "One document of product intent: what a product is meant to be, never what is observed at runtime.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "components": {
+      "description": "What the software is made of, by id.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/component"}
+    },
+    "threats": {
+      "description": "What can go wrong, by id.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/threat"}
+    }
+  },
+  "$defs": {
+    "component": {
+      "description": "A software system, a container in it, or a component in a container.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["system", "container", "component"]},
+        "stores": {
+          "description": "The names of the data this component keeps.",
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      }
+    },
+    "threat": {
+      "description": "Something that can go wrong, by STRIDE category, against one component.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "category", "component"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "category": {"enum": ["spoofing", "tampering", "repudiation", "information-disclosure", "denial-of-service", "elevation-of-privilege"]},
+        "component": {"description": "The id of the component the threat is against.", "type": "string"},
+        "asset": {"description": "The name of the data the threat endangers, as the component's stores names it.", "type": "string", "minLength": 1}
+      }
+    }
+  }
+}

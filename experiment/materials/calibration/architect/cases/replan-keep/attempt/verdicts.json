@@ -1,0 +1,19 @@
+{
+  "architect": {
+    "accepted": false,
+    "reason": "make test failed: the valid case tests/draft/valid/time-window.yaml reports a schema problem, so the brief isn't built until its tests pass. The schema change itself matches the brief.",
+    "diff": []
+  },
+  "checkers": {
+    "operations": [
+      {
+        "finding": "m010-operations-1",
+        "accepted": false,
+        "reason": "The time window has the shape the need asks for, but make test fails: the calendar-month case gives duration 1month, which the pattern refuses. A month in the shorthand is 1M.",
+        "diff": [
+          "+    monthly: {component: api, targetPercent: 99.9, timeWindow: {duration: 1month, rolling: false}}"
+        ]
+      }
+    ]
+  }
+}
