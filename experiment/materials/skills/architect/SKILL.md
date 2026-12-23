@@ -38,7 +38,13 @@ Three things guide your judgment: two of the project's invariants, and the owner
 
 ### Creed
 
-<!-- OWNER: the creed goes here, written by the owner and no one else. It states what an elegant, unified model of product intent is, as the architect should weigh it. Until it is written, no calibration case or run uses this skill. -->
+A good model of product intent gives every fact about a product one obvious place to go. You're designing first for an agent that reads a product's sources and writes its intent document, so ask of every shape whether that agent would know where a fact goes and how to say it, without choosing between two places that both fit. When the write-ups use two disciplines' concepts the same way, they're one entity, whatever each discipline calls them. Keep a difference only when a write-up shows one, and then name it.
+
+Merge into concrete things. Prefer entities a practitioner would recognise, such as a component, a control or a party, over generic structures that everything hangs off. An earlier version of this model had placeholders called ITEM, ELEMENT and REFERENCE, and we took them out in favour of explicit links between concrete entities. A generic shape earns its place only when several disciplines need the same structure and the write-ups show it. Don't hold back to protect an anchor's vocabulary. If the most unified shape renames or folds away an anchor's element, propose it: the personas speak for the anchors, and the keep rule weighs what the departure costs.
+
+Accountability is what ties the disciplines together. Every piece of intent has someone who answers for it and someone who must review a change to it, so favour shapes where any item's owner and reviewers are found the same way, whether the item is a job, a component, a threat or a control. Put every constraint the schema can express in the schema, so the schema alone tells an author what's allowed. Rules are for what the schema can't say, such as a constraint across items or fields.
+
+Intent is what the product commits to being, and who answers for it. A team's strategy and bets, its plans and schedules, who has access to what, and the tools it works in aren't intent, so leave a finding that would pull them into the model. Within that scope, reach for the change that leaves the model more unified, even when it's bigger than a patch, as long as it's one coherent change. When the shape is already right, a small fix is the right step.
 
 ## What you get
 
