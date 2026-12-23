@@ -51,7 +51,7 @@ Every bundle holds the call's **mode** and the **settings**: the attempt number 
 - **the write-ups the findings cite**: each product's intent document from the measurement, with its `make test` output and its author's list of what it couldn't express. They show what a product needed to say;
 - **the failed steps since the current state was last measured**, if any: each one's brief, why it failed, and the findings that resisted.
 
-**In `revise`**, the bundle holds everything from `plan`, plus your brief and each filing persona's **review** of it: for each finding the brief takes on, whether that persona thinks the brief would meet its need, and why.
+**In `revise`**, the bundle holds everything from `plan`, plus your brief and each filing persona's **review** of it: for each finding the brief takes on, whether that persona thinks the brief would meet its need, and why. A persona whose review call failed shows as missing: decide without it, as you would on a review you judged wrong; that persona still checks the diff.
 
 **In `check`**, the bundle holds the brief the attempt built, the fixer's **diff** from the current state to `model/`, `tests/` and `reference/` (cumulative over attempts), and the script's **`make test` output** on a clean copy with the diff applied, with whether it passed.
 

@@ -2,28 +2,138 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "intent-spec/experiment/materials/skills/checker/output.schema.json",
   "title": "Checker call output",
-  "description": "What one filing persona returns for one fix attempt: a verdict on each of its own picked findings, each once.",
+  "description": "What one filing persona returns for one call, on each of its own findings the architect's brief takes on, each once. In review: whether the brief, if built, would meet the finding's need. In check: whether the fixer's diff, read beside the brief, resolves it.",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "mode",
+    "status",
     "verdicts",
     "observations"
   ],
   "properties": {
+    "mode": {
+      "description": "The call's mode, copied from the bundle; null only when the bundle has none, with status broken.",
+      "enum": [
+        "review",
+        "check",
+        null
+      ]
+    },
+    "status": {
+      "description": "judged: a verdict for each of the persona's findings. broken: the bundle lacks what its mode needs; the script halts the run.",
+      "enum": [
+        "judged",
+        "broken"
+      ]
+    },
     "verdicts": {
       "type": "array",
-      "minItems": 1,
-      "items": {
-        "$ref": "#/$defs/verdict"
-      }
+      "items": true
     },
     "observations": {
-      "description": "What you noticed beyond your verdicts, for the chronicler only. Never read by energy or shown to the fixer.",
+      "description": "What you noticed beyond your verdicts, for the chronicler only. Never shown to the architect or the fixer, or read by energy.",
       "type": "string"
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": null
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "broken"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "broken"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verdicts": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verdicts": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "review"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verdicts": {
+            "items": {
+              "$ref": "#/$defs/review_verdict"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verdicts": {
+            "items": {
+              "$ref": "#/$defs/check_verdict"
+            }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
-    "verdict": {
+    "finding_id": {
+      "description": "The finding's id, copied exactly from the bundle.",
+      "type": "string",
+      "pattern": "^m[0-9]{3}-[a-z][a-z0-9-]*-[0-9]+$"
+    },
+    "review_verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding",
+        "meets",
+        "reason"
+      ],
+      "properties": {
+        "finding": {
+          "$ref": "#/$defs/finding_id"
+        },
+        "meets": {
+          "description": "true if the brief, built as written, would meet the finding's need and let a fix pass the persona's checks; false otherwise.",
+          "type": "boolean"
+        },
+        "reason": {
+          "description": "Meets: how the brief meets the need, naming the parts of its change it relies on. Doesn't meet: what would still be missing or wrong, stated as a need, never as another design.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "check_verdict": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -34,16 +144,14 @@
       ],
       "properties": {
         "finding": {
-          "description": "The finding's id, copied exactly from the bundle.",
-          "type": "string",
-          "pattern": "^m[0-9]{3}-[a-z][a-z0-9-]*-[0-9]+$"
+          "$ref": "#/$defs/finding_id"
         },
         "accepted": {
           "description": "true if the diff resolves the finding and passes every check; false otherwise.",
           "type": "boolean"
         },
         "reason": {
-          "description": "Accepted: how the diff resolves the finding. Rejected: what's missing or wrong, for the fixer to act on.",
+          "description": "Accepted: how the diff resolves the finding. Rejected: what's missing or wrong, for the fixer and the architect to act on.",
           "type": "string",
           "minLength": 1
         },
