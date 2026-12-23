@@ -7,7 +7,8 @@ It checks, in order, and reports every problem it finds:
 1. the model's own form: the schema is valid JSON Schema 2020-12, the rule
    catalog is well-formed, every catalog rule has a checker function and every
    checker function a rule, every expect names a catalog rule or a place in the
-   schema, and every rule has an invalid case or a noCase reason;
+   schema (where the broken keyword is written, under $defs if it is reached
+   through a $ref), and every rule has an invalid case or a noCase reason;
 2. the conformance suite in tests/draft: valid cases report no problem,
    invalid cases report exactly what they expect, resolution cases resolve to
    what they expect;
@@ -57,6 +58,21 @@ def at_pointer(doc, ptr: str):
         else:
             raise KeyError(ptr)
     return doc
+
+
+def locations(schema, at: str = "", found=None) -> dict:
+    """Every subschema object in schema, by id, mapped to its JSON pointer."""
+    found = {} if found is None else found
+    if isinstance(schema, dict):
+        found[id(schema)] = at
+        items = schema.items()
+    elif isinstance(schema, list):
+        items = enumerate(schema)
+    else:
+        return found
+    for key, value in items:
+        locations(value, at + pointer([key]), found)
+    return found
 
 
 def function_name(rule_id: str) -> str:
@@ -110,6 +126,7 @@ class Checker:
             self.fail(self.rel(SCHEMA), f"not a valid JSON Schema: {e}")
             return False
         self.validator = jsonschema.Draft202012Validator(self.schema)
+        self.locations = locations(self.schema)
 
         try:
             catalog = load(CATALOG)
@@ -189,9 +206,22 @@ class Checker:
 
     # Checking one document
 
+    def schema_path(self, e: jsonschema.ValidationError) -> str:
+        """Where in the schema file the keyword e breaks is written.
+
+        absolute_schema_path drops $ref, so a keyword reached through one would
+        be named at a path that isn't in the file. e.schema is the very object
+        that holds the keyword, so its location is the keyword's. A boolean
+        subschema has no object to locate and keeps absolute_schema_path.
+        """
+        at = self.locations.get(id(e.schema)) if isinstance(e.schema, dict) else None
+        if at is None or e.validator is None:
+            return pointer(e.absolute_schema_path)
+        return at + pointer([e.validator])
+
     def problems(self, document) -> list[Problem]:
         found = [
-            Problem("schema", pointer(e.absolute_schema_path), pointer(e.absolute_path), e.message)
+            Problem("schema", self.schema_path(e), pointer(e.absolute_path), e.message)
             for e in self.validator.iter_errors(document)
         ]
         if found:

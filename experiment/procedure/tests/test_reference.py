@@ -161,3 +161,49 @@ def test_a_warning_does_not_fail(s0):
     doc.write_text("version: '0'\n")
     out = check(s0, str(doc))
     assert out.returncode == 0 and "warning: " in out.stdout
+
+
+def define_objective(root: Path):
+    """Give the copy's schema an objective reached through $ref, with a keyword beside the $ref."""
+    path = root / "model/draft/schema/intent.schema.json"
+    schema = json.loads(path.read_text())
+    schema["properties"] = {
+        "objectives": {"type": "object", "additionalProperties": {"$ref": "#/$defs/objective"}},
+        "lead": {"$ref": "#/$defs/name", "minLength": 2},
+    }
+    schema["$defs"] = {
+        "objective": {"type": "object", "properties": {"targetPercent": {"maximum": 100}}},
+        "name": {"$ref": "#/$defs/text"},
+        "text": {"type": "string", "maxLength": 3},
+    }
+    path.write_text(json.dumps(schema))
+
+
+def plant_case(root: Path, document: str, *expects: tuple[str, str]):
+    lines = "".join(f"  - schema: {s}\n    at: {a}\n" for s, a in expects)
+    (root / "tests/draft/invalid/planted.yaml").write_text(f"description: x\ndocument: {document}\nexpect:\n{lines}")
+
+
+def test_a_keyword_through_a_ref_is_named_where_it_is_written(s0):
+    define_objective(s0)
+    plant_case(s0, "{objectives: {a: {targetPercent: 200}}}",
+               ("/$defs/objective/properties/targetPercent/maximum", "/objectives/a/targetPercent"))
+    out = check(s0)
+    assert out.returncode == 0, out.stdout
+
+
+def test_keywords_beside_and_through_nested_refs_are_told_apart(s0):
+    define_objective(s0)
+    plant_case(s0, "{lead: x}", ("/properties/lead/minLength", "/lead"))
+    assert check(s0).returncode == 0, check(s0).stdout
+    plant_case(s0, "{lead: long}", ("/$defs/text/maxLength", "/lead"))
+    out = check(s0)
+    assert out.returncode == 0, out.stdout
+
+
+def test_the_path_with_the_ref_dropped_is_no_place_in_the_schema(s0):
+    define_objective(s0)
+    plant_case(s0, "{objectives: {a: {targetPercent: 200}}}",
+               ("/properties/objectives/additionalProperties/properties/targetPercent/maximum", "/objectives/a/targetPercent"))
+    out = check(s0)
+    assert out.returncode == 1 and "no place /properties/objectives/additionalProperties" in out.stdout
