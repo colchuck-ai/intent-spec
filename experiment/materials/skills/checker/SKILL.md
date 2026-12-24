@@ -41,7 +41,7 @@ In **check**, the bundle also holds:
 - **the diff**: the fixer's change from the current state to `model/`, `tests/` and `reference/`, as a unified diff. On a second or third attempt it's cumulative: everything the fixer has changed in this step, not just since the last attempt. Judge each attempt afresh on the whole diff;
 - **the script's `make test` output**: from its own run on a clean copy of the state with the diff applied, and whether that run passed.
 
-You don't get the rest of the model, the write-ups themselves, findings the brief doesn't take on, or anything the architect or fixer wrote beyond the brief. What the brief, the diff and the findings show is all you judge on. If the bundle has no mode, no brief or none of your findings, or in check no diff, it's broken: return `broken` with what was missing in `observations`, and `mode` copied if the bundle has one, `null` if not. A broken bundle is the script's fault, not the fix's, so the script halts the run.
+You don't get the rest of the model, the write-ups themselves, findings the brief doesn't take on, or anything the architect or fixer wrote beyond the brief. What the brief, the diff and the findings show is all you judge on. If the bundle has no mode, no brief or none of your findings, or in check no diff, it's broken. So is one whose brief and findings disagree: `took_on` names a finding of yours (its id carries your persona's name) that your findings lack, or your findings hold one that `took_on` doesn't name. Either way, judge nothing: return `broken` with what was missing or which ids disagree in `observations`, and `mode` copied if the bundle has one, `null` if not. A broken bundle is the script's fault, not the fix's, so the script halts the run.
 
 ## Review
 
