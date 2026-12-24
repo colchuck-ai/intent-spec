@@ -1,10 +1,12 @@
 import json
 import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
-from anneal import agent
+from anneal import agent, maketest
 
 SCHEMA = {
     "type": "object",
@@ -211,3 +213,150 @@ def test_sandbox_never_sees_the_real_subscription_token(tmp_path):
     p = subprocess.run(argv, capture_output=True, text=True, cwd=call_dir, env=env, timeout=60)
     assert p.returncode == 0
     assert "planted" not in p.stdout and "CLAUDE_CODE_OAUTH_TOKEN=" in p.stdout
+
+
+# --- author and fixer: a scratch copy and make test ------------------------------
+
+ROOT = Path(__file__).resolve().parents[3]
+VENV = Path(sys.prefix)
+
+
+def workspace(tmp_path, **kw) -> agent.Workspace:
+    s = tmp_path / "scratch"
+    if not s.exists():
+        maketest.clean_copy(ROOT, ROOT, s)
+    return agent.Workspace(scratch=s, timeout_s=kw.pop("timeout_s", 60), memory_mb=kw.pop("memory_mb", 512), **kw)
+
+
+def test_a_tool_role_gets_file_tools_and_only_its_make_test(tmp_path):
+    ws = workspace(tmp_path)
+    a = agent.claude_argv("claude", "m", tmp_path / "bundle", "api-key", ws)
+    assert a[a.index("--tools") + 1] == "Read,Edit,Bash"
+    assert a[a.index("--permission-mode") + 1] == "dontAsk"
+    allowed = a[a.index("--allowedTools") + 1:a.index("--add-dir")]
+    bash = [x for x in allowed if x.startswith("Bash(")]
+    assert allowed[:2] == ["Read", "Edit"] and allowed[-1] == f"Bash({tmp_path / 'bundle' / agent.MAKE_TEST})"
+    assert "Bash(grep *)" in bash and "Bash(ls)" in bash
+    assert not any(x in bash for x in ("Bash(make *)", "Bash(sh *)", "Bash(python *)", "Bash(*)"))
+    assert a[a.index("--add-dir") + 1] == str(tmp_path / "bundle")
+
+
+def test_a_tool_less_role_still_gets_no_tools(tmp_path):
+    a = agent.claude_argv("claude", "m", tmp_path, "api-key", None)
+    assert a[a.index("--tools") + 1] == "" and "--permission-mode" not in a and "--allowedTools" not in a
+
+
+def test_the_sandbox_grants_the_scratch_copy_read_write(tmp_path):
+    a = agent.sandbox_argv("nono", tmp_path / "b", tmp_path / "c", [], ["true"], allows=[tmp_path / "s"])
+    allows = [a[i + 1] for i, x in enumerate(a) if x == "--allow"]
+    assert allows == [str(tmp_path / "c"), str(tmp_path / "s")]
+
+
+def test_prompt_names_the_scratch_copy_and_the_command_and_skips_browse_dirs(tmp_path, bundle):
+    (bundle / "sources" / "repo").mkdir(parents=True)
+    (bundle / "sources" / "repo" / "README.md").write_text("a product's sources\n")
+    (bundle / "bin").mkdir()
+    (bundle / agent.MAKE_TEST).write_text("#!/bin/sh\n")
+    ws = workspace(tmp_path, browse=("sources",))
+    p = agent.prompt(bundle, ws)
+    assert str(ws.scratch) in p and str(bundle / agent.MAKE_TEST) in p
+    assert '<directory path="sources">' in p and "a product's sources" not in p
+    assert '<file path="bin/make-test">' not in p and '<file path="settings.json">' in p
+
+
+def test_make_test_script_holds_the_limits_the_budget_and_the_doc(tmp_path):
+    ws = workspace(tmp_path, doc="write-ups/p1.yaml", budget=4, timeout_s=30, memory_mb=256)
+    s = agent.make_test_script(ws, VENV)
+    assert "ulimit -v 262144" in s and "timeout -k 5 30 make test DOC=write-ups/p1.yaml" in s
+    assert '-gt 4 ]' in s and "UV_OFFLINE=1" in s and str(ws.scratch) in s
+
+
+def test_make_test_script_without_a_budget_never_refuses(tmp_path):
+    assert "-gt" not in agent.make_test_script(workspace(tmp_path), VENV)
+
+
+def test_call_env_names_the_make_test_count_for_a_tool_role(tmp_path):
+    env = agent.call_env(tmp_path, 10, workspace=workspace(tmp_path))
+    assert env["ANNEAL_MAKE_TEST_COUNT"] == str(tmp_path / agent.MAKE_TEST_COUNT)
+    assert "ANNEAL_MAKE_TEST_COUNT" not in agent.call_env(tmp_path, 10)
+
+
+def test_a_tool_roles_retry_needs_a_reset(tmp_path, monkeypatch):
+    statuses = iter(["timeout", "ok"])
+    monkeypatch.setattr(agent, "run", lambda *a, **k: agent.Result(next(statuses)))
+    call = agent.Call("c1", "fixer", "m", (), tmp_path / "s.json", tmp_path, 10, 10, workspace=workspace(tmp_path))
+    with pytest.raises(ValueError):
+        agent.run_with_retry(call, tmp_path, {})
+    statuses = iter(["timeout", "ok"])
+    resets = []
+    assert agent.run_with_retry(call, tmp_path, {}, reset=lambda: resets.append(1)).status == "ok"
+    assert resets == [1]
+
+
+def in_call_sandbox(tmp_path, ws: agent.Workspace, script: str, runs: int = 1) -> list[subprocess.CompletedProcess]:
+    """Run `script` as the agent would, in its sandbox, `runs` times."""
+    bundle, call_dir = tmp_path / "bundle", tmp_path / "call"
+    (bundle / "bin").mkdir(parents=True, exist_ok=True)
+    (call_dir / "tmp").mkdir(parents=True, exist_ok=True)
+    mt = bundle / agent.MAKE_TEST
+    mt.write_text(agent.make_test_script(ws, VENV))
+    mt.chmod(0o755)
+    argv = agent.sandbox_argv("nono", bundle, call_dir, [VENV, maketest.python_home(VENV)],
+                              ["/bin/sh", "-c", script], allows=[ws.scratch])
+    env = {**agent.call_env(call_dir, 1000, workspace=ws), "ANTHROPIC_API_KEY": "sk-planted-real-key"}
+    return [subprocess.run(argv, capture_output=True, text=True, cwd=ws.scratch, env=env, timeout=120)
+            for _ in range(runs)]
+
+
+@needs_nono
+def test_make_test_runs_in_the_call_sandbox(tmp_path):
+    ws = workspace(tmp_path)
+    [p] = in_call_sandbox(tmp_path, ws, str(tmp_path / "bundle" / agent.MAKE_TEST))
+    assert p.returncode == 0 and "0 problem(s)" in p.stdout, p.stdout + p.stderr
+    assert (tmp_path / "call" / agent.MAKE_TEST_COUNT).read_text().strip() == "1"
+    assert sorted(x.name for x in ws.scratch.iterdir()) == sorted(maketest.STATE + maketest.BUILD_FILES)
+
+
+@needs_nono
+def test_make_test_checks_the_authors_write_up(tmp_path):
+    ws = workspace(tmp_path, doc="write-up.yaml")
+    (ws.scratch / "write-up.yaml").write_text("not: [valid\n")
+    [p] = in_call_sandbox(tmp_path, ws, str(tmp_path / "bundle" / agent.MAKE_TEST))
+    assert p.returncode != 0
+
+
+@needs_nono
+def test_make_test_refuses_past_the_budget(tmp_path):
+    ws = workspace(tmp_path, budget=2)
+    runs = in_call_sandbox(tmp_path, ws, str(tmp_path / "bundle" / agent.MAKE_TEST), runs=3)
+    assert [p.returncode for p in runs] == [0, 0, 3]
+    assert "budget of 2 runs is spent" in runs[2].stdout
+
+
+@needs_nono
+def test_make_test_in_the_call_stops_at_its_time_limit(tmp_path):
+    ws = workspace(tmp_path, timeout_s=2)
+    check = ws.scratch / "reference" / "check.py"
+    check.write_text("import time; time.sleep(300)\n" + check.read_text())
+    [p] = in_call_sandbox(tmp_path, ws, str(tmp_path / "bundle" / agent.MAKE_TEST))
+    assert p.returncode != 0 and "stopped at its time limit of 2s" in p.stdout
+
+
+@needs_nono
+def test_make_test_in_the_call_stops_at_its_memory_limit(tmp_path):
+    ws = workspace(tmp_path, memory_mb=256)
+    check = ws.scratch / "reference" / "check.py"
+    check.write_text("x = bytearray(1 << 30)\n" + check.read_text())
+    [p] = in_call_sandbox(tmp_path, ws, str(tmp_path / "bundle" / agent.MAKE_TEST))
+    assert p.returncode != 0 and "MemoryError" in p.stdout + p.stderr
+
+
+@needs_nono
+def test_a_tool_role_writes_its_scratch_copy_but_not_its_bundle(tmp_path):
+    ws = workspace(tmp_path)
+    script = (f"echo changed > {ws.scratch}/model/new.json && "
+              f"echo '#!/bin/sh' > {tmp_path}/bundle/{agent.MAKE_TEST}")
+    [p] = in_call_sandbox(tmp_path, ws, script)
+    assert (ws.scratch / "model" / "new.json").read_text() == "changed\n"
+    assert p.returncode != 0 and "ulimit" in (tmp_path / "bundle" / agent.MAKE_TEST).read_text()
+

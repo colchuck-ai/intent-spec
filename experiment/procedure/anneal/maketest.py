@@ -84,15 +84,25 @@ def env(copy: Path, venv: Path) -> dict[str, str]:
     """The sandboxed run's environment: uv pointed at the read-only
     environment, offline, never syncing or downloading, its cache in the copy."""
     e = {k: os.environ[k] for k in PASSED_ENV if k in os.environ}
+    e.update(uv_env(venv))
     e.update({
-        "UV_PROJECT_ENVIRONMENT": str(venv),
-        "UV_NO_SYNC": "1",
-        "UV_OFFLINE": "1",
-        "UV_PYTHON_DOWNLOADS": "never",
         "UV_CACHE_DIR": str(copy / UV_DIR / "cache"),
         "TMPDIR": str(copy / UV_DIR / "tmp"),
     })
     return e
+
+
+def uv_env(venv: Path) -> dict[str, str]:
+    """uv on the read-only environment: offline, never syncing or
+    downloading, and Python writing no bytecode into the copy. The cache
+    and temp directories are the caller's to place."""
+    return {
+        "UV_PROJECT_ENVIRONMENT": str(venv),
+        "UV_NO_SYNC": "1",
+        "UV_OFFLINE": "1",
+        "UV_PYTHON_DOWNLOADS": "never",
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
 
 
 def nono_failed(exit_code: int, output: str) -> bool:
