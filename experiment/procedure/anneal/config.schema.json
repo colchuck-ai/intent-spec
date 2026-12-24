@@ -89,7 +89,10 @@
     "tools": {
       "description": "Versions of the tools a run depends on that aren't pinned elsewhere. Python and uv are pinned by .python-version, uv.lock and pyproject.toml.",
       "type": "object", "additionalProperties": false, "required": ["nono", "agent_harness"],
-      "properties": {"nono": {"$ref": "#/$defs/optional_id"}, "agent_harness": {"$ref": "#/$defs/optional_id"}}
+      "properties": {
+        "nono": {"description": "The nono version that sandboxes every agent call and every make test the script runs, as `nono --version` prints it.", "$ref": "#/$defs/optional_id"},
+        "agent_harness": {"description": "The Claude Code version every agent call runs on, headless and bare, as `claude --version` prints it.", "$ref": "#/$defs/optional_id"}
+      }
     }
   },
   "$defs": {

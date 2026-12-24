@@ -53,7 +53,7 @@
     "chronicler": null
   },
   "tools": {
-    "nono": null,
-    "agent_harness": null
+    "nono": "0.84.0",
+    "agent_harness": "2.1.354"
   }
 }

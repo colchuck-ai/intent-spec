@@ -1,0 +1,37 @@
+{
+  "extends": "default",
+  "meta": {
+    "name": "anneal",
+    "description": "One anneal agent call: nono's default profile without its write access to /tmp or its read access to user tools. The call's own grants (its bundle, its directory, the model API) come on the command line. anthropic-oauth is the route for a Claude subscription token, used only when a call names it."
+  },
+  "groups": {
+    "exclude": [
+      "system_write_linux",
+      "user_tools"
+    ]
+  },
+  "filesystem": {
+    "write": [
+      "/dev/null",
+      "/dev/zero",
+      "/dev/full",
+      "/dev/tty",
+      "/dev/stdout",
+      "/dev/stderr",
+      "/dev/fd",
+      "/dev/pts",
+      "/proc/self/fd"
+    ]
+  },
+  "network": {
+    "custom_credentials": {
+      "anthropic-oauth": {
+        "upstream": "https://api.anthropic.com",
+        "credential_key": "env://CLAUDE_CODE_OAUTH_TOKEN",
+        "env_var": "CLAUDE_CODE_OAUTH_TOKEN",
+        "inject_header": "Authorization",
+        "credential_format": "Bearer {}"
+      }
+    }
+  }
+}
