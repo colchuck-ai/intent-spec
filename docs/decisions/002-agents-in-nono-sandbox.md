@@ -44,5 +44,15 @@ We tested it on this machine (Linux, Python 3.14) through Deep Agents' own backe
 - **Give models no shell; the harness runs model-written code in nono.** Rejected: agents that read files, load skills and edit code need tools.
 - **Our own `NonoSandbox` on top of the `nono` CLI.** About 100 lines, but `langchain-nono` already does it, with snapshots and a proxy we'd otherwise write later.
 - **Remote sandboxes (Modal, E2B, Daytona, LangSmith).** Strong isolation, but a running cost, and our work happens on one machine.
+- **[OpenSandbox](https://github.com/opensandbox-group/OpenSandbox)** (AAIF / Linux Foundation project, Apache-2.0, server 1.3.1), with the community Deep Agents adapter [`langchain-sandbox-opensandbox`](https://github.com/AyushSonuu/langchain-sandbox-opensandbox) 0.1.2. Considered at the owner's request, because following AAIF's work is attractive, and tested on this machine (Docker, Python 3.14, `deepagents` 0.7.56). With a hardened config it refused every escape we tried: requests without the API key, mounts outside the allowlist, writes to read-only mounts, the host's home and Docker socket, parent environment secrets, internet, DNS and the host through the Docker bridge; a 512 MiB memory limit killed a 1 GiB allocation. It isolates more strongly than Landlock (namespaces, seccomp, AppArmor; gVisor or Kata available) and has CPU and memory limits built in. Deferred, not rejected, because for one machine it costs more to live with: a server and Docker images to run, about 15 seconds to create a sandbox against a fork per command, no workspace snapshots on Docker, commands running as root (files come back root-owned), an example config that is insecure by default (empty `allowed_host_paths` allows every path, ports published on every interface, no API key, egress mode `dns` filters only DNS), and an adapter bug (it passes file mode `0o644` where the SDK expects `644`, so files the agent writes can't be read by the host). Both are Deep Agents sandbox backends, so switching is mostly a constructor change, with the escape tests as the gate.
 - **Docker per run (`DockerExecutionPolicy`, or a custom backend over `docker exec`).** Works, and Docker is installed, but heavier per call, its network and filesystem limits aren't documented for the middleware, and it lacks snapshots.
 - **`FilesystemBackend(virtual_mode=True)` without a shell.** Path checks in Python aren't a kernel boundary, and agents couldn't run `make test`.
+
+## When to revisit
+
+Move to OpenSandbox (re-testing the hardened config and fixing the adapter's mode bug first) if:
+
+- we run on more than one machine, or need a shared pool of sandboxes;
+- we need isolation stronger than Landlock, for example for genuinely untrusted inputs;
+- agents need browser or desktop sandboxes;
+- `langchain-nono` stalls, or an official, maintained Deep Agents backend for OpenSandbox appears.
