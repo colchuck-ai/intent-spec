@@ -12,6 +12,3 @@ __pycache__/
 # Beads / Dolt files (added by bd init)
 *.gate.lock*
 
-# Experiment working files (never committed)
-experiment/cache/
-experiment/results/runs/*/work/

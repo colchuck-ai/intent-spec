@@ -1,6 +1,0 @@
-description: A threat against data its component stores.
-document:
-  components:
-    db: {name: Database, kind: container, stores: [accounts]}
-  threats:
-    t1: {title: Accounts altered directly in the database, category: tampering, component: db, asset: accounts}

@@ -1,5 +1,0 @@
-description: A property the schema doesn't define.
-document: {nope: 1}
-expect:
-  - schema: /additionalProperties
-    at: ""

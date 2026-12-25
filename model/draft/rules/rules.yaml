@@ -1,6 +1,0 @@
-# The rule catalog: the model's semantic rules, checked against the resolved
-# document. Each rule has an id, a severity (error or warning), a statement and
-# a hint, and its checker function in reference/rules.py has the rule's id with
-# "-" read as "_". A rule with no invalid case in tests/draft/invalid gives its
-# reason in noCase.
-rules: []

@@ -1,7 +1,0 @@
-description: A threat against a component that doesn't exist.
-document:
-  threats:
-    t1: {title: Session hijack, category: spoofing, component: web}
-expect:
-  - rule: threat-component-resolves
-    at: /threats/t1/component
