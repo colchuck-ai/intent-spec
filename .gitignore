@@ -12,3 +12,6 @@ __pycache__/
 # Beads / Dolt files (added by bd init)
 *.gate.lock*
 
+
+.env
+.pytest_cache/
