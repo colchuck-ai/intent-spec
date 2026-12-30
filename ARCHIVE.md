@@ -11,6 +11,8 @@ Browse one with `git show archive/anneal-v2:README.md`, or check it out beside `
 
 All v2 beads were closed on 2026-12-25 with the label `archived-v2` (`bd list --all --label archived-v2`).
 
+What v3 copied from v2 (the anchor readings, the product snapshot, the tasks and the kept invariants), and what it reads only as reference, is recorded in [ADR-003](docs/decisions/003-what-carries-over-from-v2.md).
+
 ## v2 decisions recorded as beads memories
 
 These were the `bd remember` entries when v2 was archived. They describe v2's design, not the current one.
