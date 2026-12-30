@@ -17,7 +17,7 @@ v3 restarted on 2026-12-25 with LangChain and LangGraph. v2 is kept under the ta
 | `experiment/materials/anchors/` | [`materials/anchors/`](../../materials/anchors/README.md) | The fourteen anchor readings. |
 | `experiment/materials/products/products-2026-10-08.json` | `materials/products/` | The awesome-selfhosted-data snapshot. |
 | `experiment/materials/tasks/` | [`materials/tasks/`](../../materials/tasks/README.md) | The twelve tasks (U1–U6, B1–B6). |
-| `docs/invariants.md` | [`docs/invariants.md`](../invariants.md) | The kept invariants only: INV-1, 2, 9, 10 and 12, with their statements unchanged. |
+| `docs/invariants.md` | [`docs/invariants.md`](../invariants.md) | The kept invariants only, with their statements unchanged and new IDs: INV-1 is INV-INT, INV-2 is INV-CHK, INV-9 is INV-ANC, INV-10 is INV-ERN, INV-12 is INV-ONE. |
 
 The copies stand on their own and don't refer back to v2. To get there, the copying did the following:
 
@@ -25,7 +25,9 @@ The copies stand on their own and don't refer back to v2. To get there, the copy
 - It made the method-specific wording neutral. "Left to the search" became "left open", and the persona panel became "a review".
 - It made the task suite self-contained. It no longer links to the v2 experiment protocol. The scoring rules the tasks use (exact match and F1 for understanding answers; coverage, traceability and rubric for building tasks) are now stated in the tasks README. Mentions of the pilot, test set, selection set and arms are gone.
 
-The meaning of the items, tasks and invariant statements is unchanged, with one exception. The owner amended INV-10 (2026-12-30) to drop "caught by the persona that speaks for that anchor". A departure is now "weighed like any other finding", and how a departure is caught is left to the decision about how v3 reviews the model.
+Invariants are identified by three-letter codes, not numbers (owner, 2026-12-30). The released and retired numbered IDs (INV-3 to INV-8, INV-11, INV-13, INV-14) are dropped; how items are stored, referenced and identified stays open.
+
+The meaning of the items, tasks and invariant statements is unchanged, with one exception. The owner amended INV-ERN (2026-12-30) to drop "caught by the persona that speaks for that anchor". A departure is now "weighed like any other finding", and how a departure is caught is left to the decision about how v3 reviews the model.
 
 ### 2. Kept as the question, method to be redone
 
@@ -39,7 +41,7 @@ The method is not carried over. That covers the analysis plan (delta 0.10, inter
 ### 3. Read as reference, not copied
 
 - **The persona skills** (`experiment/materials/skills/`: fourteen reviewer personas and the author, reviewer, architect, fixer, checker and chronicler roles). v3 writes its own prompts and reads these while doing it. They are built around the annealing protocol, its finding weights and its JSON output schemas.
-- **The reference checker** (`reference/`: `check.py`, `load.py`, `resolve.py`, `rules.py`, and the case and catalog schemas). It shows one way to meet INV-2 and is a starting point if v3 writes one.
+- **The reference checker** (`reference/`: `check.py`, `load.py`, `resolve.py`, `rules.py`, and the case and catalog schemas). It shows one way to meet INV-CHK and is a starting point if v3 writes one.
 - **The v2 experiment protocol** (`experiment/procedure/experiment-protocol.md`). It is the source for the conditions, scoring and answer keys that v3 redesigns.
 
 ### 4. Dropped

@@ -26,7 +26,7 @@ We take:
 
 We leave out:
 
-- observed runtime facts: attacks seen in production, incident records, pen test or bug bounty findings, and test results showing a mitigation works (INV-1). The intent that a threat is to be validated, and how, stays in; the observed outcome does not;
+- observed runtime facts: attacks seen in production, incident records, pen test or bug bounty findings, and test results showing a mitigation works (INV-INT). The intent that a threat is to be validated, and how, stays in; the observed outcome does not;
 - process steps that aren't part of a product's described intent: who attends a threat modeling session, whiteboarding, the Elevation of Privilege card game, bug bar and triage workflow, tool choice;
 - the book's other ways of finding threats (attack trees, attack libraries, privacy tools) and its technology-specific chapters. Privacy threats have their own anchor (LINDDUN);
 - the catalogue of specific defensive technologies in [TM14]. We take the idea that a mitigation defends a property, not the list of products and protocols.
@@ -103,7 +103,7 @@ We leave out:
 - **Question 4 has two senses.** [4QF] and the 2024 white paper treat "did we do a good job" as both validation of this threat model and reflection on whether the practice is worth it. Only the first is product intent; the second is about the team's process and is out of scope.
 - **Response strategies.** The four (mitigate, eliminate, transfer, accept) are from the brief, the white paper and memory of [TM14] ch. 1. [TM14] ch. 9 may discuss risk-management approaches with a different or longer list (for example avoid or ignore); check before approval. NIST SP 800-30/800-39 use accept, avoid, mitigate, share or transfer. A later unification will have to line these up; we don't here.
 - **Threat versus risk.** STRIDE names threats and does not rate them. Likelihood, impact and risk level come from NIST SP 800-30, whose "threat event" and "threat source" don't map one-to-one onto a STRIDE threat. [TM14] mentions bug bars and DREAD-like scoring; we leave rating to SP 800-30.
-- **DFD overlap.** E4 to E8 and R2 to R4 are DFD concepts. DFD3 (also Shostack's) is the anchor for them; this reading lists them only because STRIDE-per-element is defined over them. A unification must make the DFD3 items and these the same entities (INV-12). The MSDN article's "interactor" is the book's "external entity".
+- **DFD overlap.** E4 to E8 and R2 to R4 are DFD concepts. DFD3 (also Shostack's) is the anchor for them; this reading lists them only because STRIDE-per-element is defined over them. A unification must make the DFD3 items and these the same entities (INV-ONE). The MSDN article's "interactor" is the book's "external entity".
 - **C4 overlap.** C4 also answers "What are we working on?" with containers and components. Whether a C4 container is a DFD process, and where C4 relationships stand for data flows, is open.
 - **LINDDUN overlap.** LINDDUN reuses the same DFD element types and a per-element mapping chart for privacy threat categories, and its authors are among the [TMM] authors. Threat, response and mitigation likely need to be shared between the two readings.
 - **Controls overlap.** A mitigation (E26) is close to a control in HCGF and OSCAL. Whether a mitigation is a control, an implementation of one, or a separate thing is left to unification.

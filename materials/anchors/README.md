@@ -1,6 +1,6 @@
 # Anchors
 
-Each file here is our pinned reading of one established model: what it says, at a fixed version, broken into numbered items that reviewers and the model can cite. The readings are what INV-9 and INV-10 measure against. A review files a finding when the model can't express an anchor's items or bends them out of shape, so the readings decide what counts as contradicting or bending an anchor.
+Each file here is our pinned reading of one established model: what it says, at a fixed version, broken into numbered items that reviewers and the model can cite. The readings are what INV-ANC and INV-ERN measure against. A review files a finding when the model can't express an anchor's items or bends them out of shape, so the readings decide what counts as contradicting or bending an anchor.
 
 | File | Anchor | Question it answers |
 |---|---|---|
@@ -24,7 +24,7 @@ Each file here is our pinned reading of one established model: what it says, at 
 Every reading has the same sections, so agents and the static checks can read them all the same way:
 
 1. **Header**: a bullet list with `Source`, `Pin` (version, commit or edition, plus a sha256 for a downloaded file where we have one), `License`, `Use` (`quote` or `paraphrase only`), `Retrieved` (date).
-2. **Scope**: the question the anchor answers for intent-spec, what we take from it, and what we leave out and why (for example, observed values are out under INV-1).
+2. **Scope**: the question the anchor answers for intent-spec, what we take from it, and what we leave out and why (for example, observed values are out under INV-INT).
 3. **Elements** (`<PREFIX>-E<n>`): the things the model names.
 4. **Relationships** (`<PREFIX>-R<n>`): how elements connect, with direction and cardinality where the source gives them.
 5. **Constraints** (`<PREFIX>-C<n>`): the rules the source states or clearly implies (a must, a should, a forbidden combination).

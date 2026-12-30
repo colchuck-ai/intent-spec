@@ -10,7 +10,7 @@ Citation forms: `[T § X]` names a heading or front-matter field in `template/ad
 
 ## Scope
 
-MADR answers: which decisions shaped the product, what was weighed, and why was this chosen? It is a Markdown template for one decision record: the problem, the forces on it, the options considered with their pros and cons, the option chosen and why, its consequences and how it will be confirmed, plus metadata on status, date and the people involved. MADR records decisions about what a product is meant to be, which sits inside INV-1; its Confirmation section describes how conformance will be checked, which is intent about a check, not its result.
+MADR answers: which decisions shaped the product, what was weighed, and why was this chosen? It is a Markdown template for one decision record: the problem, the forces on it, the options considered with their pros and cons, the option chosen and why, its consequences and how it will be confirmed, plus metadata on status, date and the people involved. MADR records decisions about what a product is meant to be, which sits inside INV-INT; its Confirmation section describes how conformance will be checked, which is intent about a check, not its result.
 
 **What intent-spec takes:**
 
@@ -24,7 +24,7 @@ MADR answers: which decisions shaped the product, what was weighed, and why was 
 - **File and folder conventions.** `docs/decisions/`, the `NNNN-title-with-dashes.md` file name, category subfolders, Jekyll front matter (`parent`, `nav_order`), markdownlint and the npm package. They're how a repository stores records, not what a record says. Where a convention carries meaning (a record has an identifier other records can cite) it's kept in R10 and the reading notes.
 - **The bare templates.** `adr-template-bare.md` and `adr-template-bare-minimal.md` have the same sections as the full and minimal templates without explanations, so they add no items.
 - **Template prose that is only advice on writing** (two to three sentences, illustrative stories, links to collaboration boards).
-- **Whether a confirmation passed.** Confirmation (E12) says how compliance will be checked. The outcome of running that check is observation, so it's out under INV-1.
+- **Whether a confirmation passed.** Confirmation (E12) says how compliance will be checked. The outcome of running that check is observation, so it's out under INV-INT.
 
 ## Elements
 
@@ -83,4 +83,4 @@ MADR answers: which decisions shaped the product, what was weighed, and why was 
 - **The minimal template keeps Consequences.** `adr-template-minimal.md` contains Consequences though it is marked optional, which README's comment acknowledges. We read Consequences as optional (C2).
 - **Deprecated.** `deprecated` appears as a status with no definition. Read in its ordinary sense: the decision no longer holds, with no replacing record.
 - **MADR's own records are background.** ADR-0008 to ADR-0018 explain the template; their own options, pros and cons are not items. Only their outcomes are cited, where they settle what a template field means.
-- **Overlap with other anchors.** Consulted and informed (E5, E6) are RACI's C and I (RACI-E8, RACI-E9) by MADR's own account (ADR-0015); decision-makers are close to RACI's A or R but MADR declines to say which. Considered options, pros and cons and the outcome cover the same ground as PEP 1's Rationale and Rejected Ideas (PEP-E27, PEP-E29) and its Resolution (PEP-E23); MADR's `superseded by` matches PEP 1's Superseded-By and Replaces (PEP-R10). The model must not define these twice (INV-12); how they unify is left open.
+- **Overlap with other anchors.** Consulted and informed (E5, E6) are RACI's C and I (RACI-E8, RACI-E9) by MADR's own account (ADR-0015); decision-makers are close to RACI's A or R but MADR declines to say which. Considered options, pros and cons and the outcome cover the same ground as PEP 1's Rationale and Rejected Ideas (PEP-E27, PEP-E29) and its Resolution (PEP-E23); MADR's `superseded by` matches PEP 1's Superseded-By and Replaces (PEP-R10). The model must not define these twice (INV-ONE); how they unify is left open.
