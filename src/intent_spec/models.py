@@ -1,4 +1,4 @@
-"""Model access through OpenRouter (ADR-001).
+"""Model access through OpenRouter.
 
 Every structured call uses the provider's native JSON Schema mode with
 strict=True, and routes with require_parameters so a request can't land on a

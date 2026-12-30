@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Builds and tests the intent-spec model with LangChain and LangGraph"
 requires-python = "==3.14.*"
 dependencies = [
+    "deepagents>=0.7.56,<0.8",
     "langchain>=1.7,<2",
+    "langchain-nono==0.4.*",
     "langchain-openrouter>=0.1",
     "langgraph>=1.3,<2",
     "langsmith>=0.18",
@@ -24,6 +26,8 @@ packages = ["src/intent_spec"]
 
 [tool.uv]
 required-version = "==0.13.6"
+# langchain-nono 0.4.0 declares deepagents<0.7; we run 0.7.x, which its backend works with.
+override-dependencies = ["deepagents>=0.7.56,<0.8"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

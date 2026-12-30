@@ -1,0 +1,5 @@
+{
+  "meta": {"name": "intent-spec-agent", "description": "Agent sandbox: grants come from the harness; refuse every Unix socket."},
+  "groups": {"exclude": ["system_write_linux", "user_tools", "homebrew_linux"]},
+  "linux": {"af_unix_mediation": "pathname"}
+}
