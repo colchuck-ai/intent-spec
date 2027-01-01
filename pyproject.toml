@@ -30,5 +30,5 @@ required-version = "==0.13.6"
 override-dependencies = ["deepagents>=0.7.56,<0.8"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["test"]
 markers = ["live: calls a real model through OpenRouter (needs OPENROUTER_API_KEY)"]

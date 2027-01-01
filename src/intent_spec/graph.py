@@ -10,7 +10,7 @@ from intent_spec.schemas import Review
 
 REVIEW_PROMPT = """\
 Review the document below. Report each problem you find as a finding rated
-Reject, Blocker, Major or Minor. Report no findings if there are none.
+Blocker, Major or Minor. Report no findings if there are none.
 
 <document>
 {document}

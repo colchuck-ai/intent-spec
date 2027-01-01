@@ -12,7 +12,7 @@ class Strict(BaseModel):
 
 
 class Finding(Strict):
-    severity: Literal["Reject", "Blocker", "Major", "Minor"]
+    severity: Literal["Blocker", "Major", "Minor"]
     title: str
     detail: str
 
