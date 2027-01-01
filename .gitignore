@@ -19,3 +19,7 @@ __pycache__/
 
 # Build round records (see docs/build.md)
 runs/
+
+# Gas City
+.beads/*
+!.beads/identity.toml
